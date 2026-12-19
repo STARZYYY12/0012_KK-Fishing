@@ -50,15 +50,11 @@ fun HomeScreen(
             Text("Role: ${user?.role ?: "-"}", style = MaterialTheme.typography.bodyMedium)
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Customer: canteen, pesanan (miliknya), transaksi (miliknya), hasil pancing (miliknya)
+            // Customer: hanya canteen + pesanan (miliknya). Transaksi & hasil pancing disembunyikan.
             if (isCustomer) {
                 MenuButton(onCanteenClick) { Text("Canteen") }
                 Spacer(modifier = Modifier.height(8.dp))
                 MenuButton(onOrdersClick) { Text("Pesanan") }
-                Spacer(modifier = Modifier.height(8.dp))
-                MenuButton(onTransaksiClick) { Text("Transaksi") }
-                Spacer(modifier = Modifier.height(8.dp))
-                MenuButton(onHasilPancingClick) { Text("Hasil Pancing") }
             }
 
             // Kasir: hanya pesanan masuk (proses) + logout
