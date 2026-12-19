@@ -55,6 +55,9 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 15 | Navigation routes transaksi + hasil pancing (Android) | ✅ |
 | 16 | Final docs + UI polish | ✅ |
 | 17 | Final audit + submission | ✅ |
+| 18 | Auth connect ke backend (Retrofit + DataStore + ViewModel) + fix ResponseData | ✅ |
+| 19 | Canteen + Keranjang screens + wire semua navigation | ✅ |
+| 20 | Testing backend (auth validation) + README final | 🔄 |
 
 ## Alur Navigasi
 

@@ -14,12 +14,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.kkfishing.app.data.local.Session
 
 @Composable
 fun HomeScreen(
+    onCanteenClick: () -> Unit,
+    onOrdersClick: () -> Unit,
+    onCashierClick: () -> Unit,
+    onTransaksiClick: () -> Unit,
+    onHasilPancingClick: () -> Unit,
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val user = Session.currentUser
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -32,13 +39,23 @@ fun HomeScreen(
                 text = "Home Screen",
                 style = MaterialTheme.typography.headlineMedium
             )
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = onLogoutClick,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Logout")
-            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(user?.name ?: "User", style = MaterialTheme.typography.titleMedium)
+            Text(user?.email ?: "-", style = MaterialTheme.typography.bodyMedium)
+            Text("Role: ${user?.role ?: "-"}", style = MaterialTheme.typography.bodyMedium)
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(onClick = onCanteenClick, modifier = Modifier.fillMaxWidth()) { Text("Canteen") }
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = onOrdersClick, modifier = Modifier.fillMaxWidth()) { Text("Pesanan") }
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = onCashierClick, modifier = Modifier.fillMaxWidth()) { Text("Kasir") }
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = onTransaksiClick, modifier = Modifier.fillMaxWidth()) { Text("Transaksi") }
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = onHasilPancingClick, modifier = Modifier.fillMaxWidth()) { Text("Hasil Pancing") }
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(onClick = onLogoutClick, modifier = Modifier.fillMaxWidth()) { Text("Logout") }
         }
     }
 }

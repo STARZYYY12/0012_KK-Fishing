@@ -12,8 +12,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,20 +19,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kkfishing.app.data.model.User
 
 @Composable
 fun LoginScreen(
-    onLoginSuccess: (email: String, password: String) -> Unit,
+    onLoginSuccess: (User) -> Unit,
     onRegisterClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory(context))
+
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var emailError by remember { mutableStateOf("") }
     var passwordError by remember { mutableStateOf("") }
-    var isLoading by remember { mutableStateOf(false) }
+    val error by authViewModel.error.collectAsStateWithLifecycle()
+    val isLoading by authViewModel.loading.collectAsStateWithLifecycle()
 
     fun validateEmail(email: String): String =
         if (email.isBlank()) "Email wajib diisi"
@@ -49,10 +55,7 @@ fun LoginScreen(
         emailError = validateEmail(email)
         passwordError = validatePassword(password)
         if (emailError.isNotEmpty() || passwordError.isNotEmpty()) return
-        isLoading = true
-        kotlinx.coroutines. delay(1500)
-        isLoading = false
-        onLoginSuccess(email, password)
+        authViewModel.login(email, password) { user -> onLoginSuccess(user) }
     }
 
     Box(
@@ -100,13 +103,13 @@ fun LoginScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            if (emailError.isNotEmpty() || passwordError.isNotEmpty()) {
+            if (error != null) {
                 Text(
-                    text = "❌ $emailError | ❌ $passwordError",
+                    text = "❌ $error",
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
             }
 
             Button(
