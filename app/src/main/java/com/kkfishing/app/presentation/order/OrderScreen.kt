@@ -13,8 +13,7 @@ import com.kkfishing.app.data.model.Pesanan
 @Composable
 fun OrderScreen(
     pesananList: List<Pesanan>,
-    onRefresh: () -> Unit,
-    onUpdateStatus: (Int, String) -> Unit
+    onRefresh: () -> Unit
 ) {
     var selectedStatus by remember { mutableStateOf<String?>(null) }
 
@@ -76,17 +75,6 @@ fun OrderScreen(
                             Text("Booking: ${pesanan.bookingId}, Kolam: ${pesanan.kolamId}")
                             Text("Total: Rp ${pesanan.totalHarga}")
                             Text("Status: ${pesanan.status}")
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(
-                                    onClick = { onUpdateStatus(pesanan.id, "DITERIMA") },
-                                    enabled = pesanan.status == "PENDING"
-                                ) { Text("Terima") }
-                                Button(
-                                    onClick = { onUpdateStatus(pesanan.id, "SELESAI") },
-                                    enabled = pesanan.status == "SIAP_DIANTAR"
-                                ) { Text("Selesai") }
-                            }
                         }
                     }
                 }

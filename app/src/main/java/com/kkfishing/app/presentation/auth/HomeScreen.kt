@@ -22,7 +22,6 @@ fun HomeScreen(
     onOrdersClick: () -> Unit,
     onCashierClick: () -> Unit,
     onTransaksiClick: () -> Unit,
-    onHasilPancingClick: () -> Unit,
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -50,7 +49,7 @@ fun HomeScreen(
             Text("Role: ${user?.role ?: "-"}", style = MaterialTheme.typography.bodyMedium)
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Customer: hanya canteen + pesanan (miliknya). Transaksi & hasil pancing disembunyikan.
+            // Customer: hanya canteen + pesanan (miliknya)
             if (isCustomer) {
                 MenuButton(onCanteenClick) { Text("Canteen") }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -62,7 +61,7 @@ fun HomeScreen(
                 MenuButton(onCashierClick) { Text("Pesanan Masuk") }
             }
 
-            // Admin: semua menu (dashboard belum ada layar)
+            // Admin: semua menu (dashboard belum ada layar); hasil pancing dihapus
             if (isAdmin) {
                 MenuButton(onCanteenClick) { Text("Canteen") }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -71,8 +70,6 @@ fun HomeScreen(
                 MenuButton(onCashierClick) { Text("Pesanan Masuk (Kasir)") }
                 Spacer(modifier = Modifier.height(8.dp))
                 MenuButton(onTransaksiClick) { Text("Transaksi") }
-                Spacer(modifier = Modifier.height(8.dp))
-                MenuButton(onHasilPancingClick) { Text("Hasil Pancing") }
             }
 
             Spacer(modifier = Modifier.height(8.dp))

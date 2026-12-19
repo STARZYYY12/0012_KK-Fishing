@@ -64,7 +64,6 @@ fun AppNavGraph(
                 onOrdersClick = { navController.navigate(Screen.Orders.route) },
                 onCashierClick = { navController.navigate(Screen.Cashier.route) },
                 onTransaksiClick = { navController.navigate(Screen.Transaksi.route) },
-                onHasilPancingClick = { navController.navigate(Screen.HasilPancing.route) },
                 onLogoutClick = {
                     Session.currentUser = null
                     navController.navigate(Screen.Login.route) {
@@ -93,9 +92,6 @@ fun AppNavGraph(
         }
         composable(Screen.Transaksi.route) {
             TransaksiRoute(onBack = { navController.popBackStack() })
-        }
-        composable(Screen.HasilPancing.route) {
-            HasilPancingRoute(onBack = { navController.popBackStack() })
         }
     }
 }
