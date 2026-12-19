@@ -57,7 +57,9 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 17 | Final audit + submission | ✅ |
 | 18 | Auth connect ke backend (Retrofit + DataStore + ViewModel) + fix ResponseData | ✅ |
 | 19 | Canteen + Keranjang screens + wire semua navigation | ✅ |
-| 20 | Testing backend (auth validation) + README final | 🔄 |
+| 20 | Testing backend (auth validation) + README final | ✅ |
+
+> Catatan: backend test lolos (6/6). Android belum bisa di-build di environment ini (tidak ada JDK), jadi build final verifikasi di Android Studio.
 
 ## Alur Navigasi
 
