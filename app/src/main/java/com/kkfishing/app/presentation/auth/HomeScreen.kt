@@ -27,6 +27,11 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     val user = Session.currentUser
+    val role = user?.role
+    val isCustomer = role == "CUSTOMER"
+    val isKasir = role == "KASIR"
+    val isAdmin = role == "ADMIN"
+
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -45,17 +50,42 @@ fun HomeScreen(
             Text("Role: ${user?.role ?: "-"}", style = MaterialTheme.typography.bodyMedium)
             Spacer(modifier = Modifier.height(24.dp))
 
-            Button(onClick = onCanteenClick, modifier = Modifier.fillMaxWidth()) { Text("Canteen") }
+            // Customer: canteen, pesanan (miliknya), transaksi (miliknya), hasil pancing (miliknya)
+            if (isCustomer) {
+                MenuButton(onCanteenClick) { Text("Canteen") }
+                Spacer(modifier = Modifier.height(8.dp))
+                MenuButton(onOrdersClick) { Text("Pesanan") }
+                Spacer(modifier = Modifier.height(8.dp))
+                MenuButton(onTransaksiClick) { Text("Transaksi") }
+                Spacer(modifier = Modifier.height(8.dp))
+                MenuButton(onHasilPancingClick) { Text("Hasil Pancing") }
+            }
+
+            // Kasir: hanya pesanan masuk (proses) + logout
+            if (isKasir) {
+                MenuButton(onCashierClick) { Text("Pesanan Masuk") }
+            }
+
+            // Admin: semua menu (dashboard belum ada layar)
+            if (isAdmin) {
+                MenuButton(onCanteenClick) { Text("Canteen") }
+                Spacer(modifier = Modifier.height(8.dp))
+                MenuButton(onOrdersClick) { Text("Pesanan") }
+                Spacer(modifier = Modifier.height(8.dp))
+                MenuButton(onCashierClick) { Text("Pesanan Masuk (Kasir)") }
+                Spacer(modifier = Modifier.height(8.dp))
+                MenuButton(onTransaksiClick) { Text("Transaksi") }
+                Spacer(modifier = Modifier.height(8.dp))
+                MenuButton(onHasilPancingClick) { Text("Hasil Pancing") }
+            }
+
             Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = onOrdersClick, modifier = Modifier.fillMaxWidth()) { Text("Pesanan") }
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = onCashierClick, modifier = Modifier.fillMaxWidth()) { Text("Kasir") }
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = onTransaksiClick, modifier = Modifier.fillMaxWidth()) { Text("Transaksi") }
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = onHasilPancingClick, modifier = Modifier.fillMaxWidth()) { Text("Hasil Pancing") }
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = onLogoutClick, modifier = Modifier.fillMaxWidth()) { Text("Logout") }
+            MenuButton(onLogoutClick) { Text("Logout") }
         }
     }
+}
+
+@Composable
+private fun MenuButton(onClick: () -> Unit, content: @Composable () -> Unit) {
+    Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) { content() }
 }
