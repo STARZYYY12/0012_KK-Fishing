@@ -1,6 +1,7 @@
 package com.kkfishing.app.data.remote
 
 import com.kkfishing.app.data.model.User
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST
 
@@ -16,11 +17,11 @@ data class AuthPayload(
 
 interface AuthApi {
     @POST("api/auth/login")
-    suspend fun login(@Body body: LoginRequest): ResponseData<AuthPayload>
+    suspend fun login(@Body body: LoginRequest): Response<ResponseData<AuthPayload>>
 
     @POST("api/auth/register")
-    suspend fun register(@Body body: RegisterRequest): ResponseData<AuthPayload>
+    suspend fun register(@Body body: RegisterRequest): Response<ResponseData<AuthPayload>>
 
     @POST("api/auth/refresh")
-    suspend fun refresh(@Body body: RefreshRequest): ResponseData<AuthPayload>
+    suspend fun refresh(@Body body: RefreshRequest): Response<ResponseData<AuthPayload>>
 }

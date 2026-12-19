@@ -6,7 +6,9 @@ import com.kkfishing.app.data.remote.AuthApi
 import com.kkfishing.app.data.remote.LoginRequest
 import com.kkfishing.app.data.remote.RefreshRequest
 import com.kkfishing.app.data.remote.RegisterRequest
+import com.kkfishing.app.data.remote.ResponseData
 import kotlinx.coroutines.flow.first
+import retrofit2.Response
 
 data class AuthResult(
     val success: Boolean,
@@ -20,38 +22,33 @@ class AuthRepository(
     private val authApi: AuthApi,
     private val tokenStore: TokenStore
 ) {
-    suspend fun login(email: String, password: String): AuthResult {
-        val res = authApi.login(LoginRequest(email, password))
-        val payload = res.data
-        return if (payload != null) {
-            tokenStore.saveTokens(payload.accessToken, payload.refreshToken)
-            AuthResult(true, "Berhasil login", payload.user, payload.accessToken, payload.refreshToken)
-        } else {
-            AuthResult(false, res.message ?: "Login gagal")
+    private suspend fun handle(
+        response: Response<ResponseData<AuthPayload>>,
+        save: Boolean
+    ): AuthResult {
+        return try {
+            val body = response.body()
+            val payload = if (response.isSuccessful) body?.data else null
+            if (payload != null) {
+                if (save) tokenStore.saveTokens(payload.accessToken, payload.refreshToken)
+                AuthResult(true, body?.message ?: "Berhasil", payload.user, payload.accessToken, payload.refreshToken)
+            } else {
+                AuthResult(false, body?.message ?: "Request gagal (${response.code()})")
+            }
+        } catch (e: Exception) {
+            AuthResult(false, "Gagal konek ke server: ${e.message ?: "unknown"}")
         }
     }
 
-    suspend fun register(name: String, email: String, password: String): AuthResult {
-        val res = authApi.register(RegisterRequest(name, email, password))
-        val payload = res.data
-        return if (payload != null) {
-            tokenStore.saveTokens(payload.accessToken, payload.refreshToken)
-            AuthResult(true, "Registrasi berhasil", payload.user, payload.accessToken, payload.refreshToken)
-        } else {
-            AuthResult(false, res.message ?: "Registrasi gagal")
-        }
-    }
+    suspend fun login(email: String, password: String): AuthResult =
+        handle(authApi.login(LoginRequest(email, password)), save = true)
+
+    suspend fun register(name: String, email: String, password: String): AuthResult =
+        handle(authApi.register(RegisterRequest(name, email, password)), save = true)
 
     suspend fun refresh(): AuthResult {
         val rt = tokenStore.refreshToken.first() ?: return AuthResult(false, "Refresh token kosong")
-        val res = authApi.refresh(RefreshRequest(rt))
-        val payload = res.data
-        return if (payload != null) {
-            tokenStore.saveTokens(payload.accessToken, payload.refreshToken)
-            AuthResult(true, "Token diperbarui", payload.user, payload.accessToken, payload.refreshToken)
-        } else {
-            AuthResult(false, res.message ?: "Refresh gagal")
-        }
+        return handle(authApi.refresh(RefreshRequest(rt)), save = true)
     }
 
     suspend fun logout() {

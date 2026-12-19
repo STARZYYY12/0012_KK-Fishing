@@ -30,13 +30,18 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         _loading.value = true
         _error.value = null
         viewModelScope.launch {
-            val result = repository.login(email, password)
-            _loading.value = false
-            if (result.success && result.user != null) {
-                _user.value = result.user
-                onSuccess(result.user)
-            } else {
-                _error.value = result.message
+            try {
+                val result = repository.login(email, password)
+                _loading.value = false
+                if (result.success && result.user != null) {
+                    _user.value = result.user
+                    onSuccess(result.user)
+                } else {
+                    _error.value = result.message
+                }
+            } catch (e: Exception) {
+                _loading.value = false
+                _error.value = "Terjadi kesalahan: ${e.message ?: "unknown"}"
             }
         }
     }
@@ -45,19 +50,26 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         _loading.value = true
         _error.value = null
         viewModelScope.launch {
-            val result = repository.register(name, email, password)
-            _loading.value = false
-            if (result.success && result.user != null) {
-                _user.value = result.user
-                onSuccess(result.user)
-            } else {
-                _error.value = result.message
+            try {
+                val result = repository.register(name, email, password)
+                _loading.value = false
+                if (result.success && result.user != null) {
+                    _user.value = result.user
+                    onSuccess(result.user)
+                } else {
+                    _error.value = result.message
+                }
+            } catch (e: Exception) {
+                _loading.value = false
+                _error.value = "Terjadi kesalahan: ${e.message ?: "unknown"}"
             }
         }
     }
 
     fun logout() {
-        viewModelScope.launch { repository.logout() }
+        viewModelScope.launch {
+            try { repository.logout() } catch (_: Exception) { }
+        }
         _user.value = null
     }
 
