@@ -54,7 +54,7 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 14 | Testing + README + final audit | ✅ |
 | 15 | Navigation routes transaksi + hasil pancing (Android) | ✅ |
 | 16 | Final docs + UI polish | ✅ |
-| 17 | Final audit + submission | 🔄 |
+| 17 | Final audit + submission | ✅ |
 
 ## Alur Navigasi
 
