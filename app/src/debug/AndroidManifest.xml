@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Hanya di build DEBUG: izinkan koneksi HTTP (cleartext) ke backend lokal
+         seperti http://10.0.2.2:3000 dari emulator. Build release tetap aman (terblokir). -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>
