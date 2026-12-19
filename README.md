@@ -51,7 +51,10 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 11 | Canteen (Kategori + Produk + Keranjang) backend + Android | ✅ |
 | 12 | Integrated orders (pesanan from cart) + cashier screen | ✅ |
 | 13 | Transaksi + hasil pancing (backend + Android) | ✅ |
-| 14 | Testing + README + final audit | 🔄 |
+| 14 | Testing + README + final audit | ✅ |
+| 15 | Navigation routes transaksi + hasil pancing (Android) | ✅ |
+| 16 | Final docs + UI polish | ✅ |
+| 17 | Final audit + submission | 🔄 |
 
 ## Alur Navigasi
 
