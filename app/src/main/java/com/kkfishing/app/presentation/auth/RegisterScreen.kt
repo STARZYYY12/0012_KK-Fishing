@@ -46,7 +46,11 @@ fun RegisterScreen(
 
     fun handleRegister() {
         usernameError = if (username.isBlank()) "Username wajib diisi" else ""
-        emailError = if (email.isBlank()) "Email wajib diisi" else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) "Format email tidak valid" else ""
+        emailError = when {
+            email.isBlank() -> "Email wajib diisi"
+            !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Format email tidak valid"
+            else -> ""
+        }
         passwordError = when {
             password.isBlank() -> "Password wajib diisi"
             password.length < 8 -> "Password minimal 8 karakter"
@@ -72,31 +76,40 @@ fun RegisterScreen(
 
             OutlinedTextField(
                 value = username,
-                onValueChange = { username = it; if (usernameError.isNotEmpty()) usernameError = "" },
+                onValueChange = {
+                    username = it
+                    if (usernameError.isNotEmpty()) usernameError = ""
+                },
                 label = { Text("Username") },
                 modifier = Modifier.fillMaxWidth(),
                 isError = usernameError.isNotEmpty(),
-                error = { Text(usernameError) },
+                supportingText = { if (usernameError.isNotEmpty()) Text(usernameError) },
                 singleLine = true
             )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it; if (emailError.isNotEmpty()) emailError = "" },
+                onValueChange = {
+                    email = it
+                    if (emailError.isNotEmpty()) emailError = ""
+                },
                 label = { Text("Email") },
                 modifier = Modifier.fillMaxWidth(),
                 isError = emailError.isNotEmpty(),
-                error = { Text(emailError) },
+                supportingText = { if (emailError.isNotEmpty()) Text(emailError) },
                 singleLine = true
             )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = password,
-                onValueChange = { password = it; if (passwordError.isNotEmpty()) passwordError = "" },
+                onValueChange = {
+                    password = it
+                    if (passwordError.isNotEmpty()) passwordError = ""
+                },
                 label = { Text("Password") },
                 modifier = Modifier.fillMaxWidth(),
                 isError = passwordError.isNotEmpty(),
-                error = { Text(passwordError) },
+                supportingText = { if (passwordError.isNotEmpty()) Text(passwordError) },
                 visualTransformation = PasswordVisualTransformation(),
                 singleLine = true
             )

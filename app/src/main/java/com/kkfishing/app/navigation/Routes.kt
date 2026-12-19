@@ -6,11 +6,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.navigation.NavHostController
+import com.kkfishing.app.data.model.HasilPancing
 import com.kkfishing.app.data.model.Pesanan
 import com.kkfishing.app.data.model.Transaksi
-import com.kkfishing.app.data.model.HasilPancing
 import com.kkfishing.app.data.remote.ApiClient
 import com.kkfishing.app.data.remote.HasilPancingApi
 import com.kkfishing.app.data.remote.PesananApi
@@ -24,6 +24,7 @@ import com.kkfishing.app.presentation.hasilpancing.HasilPancingScreen
 import com.kkfishing.app.presentation.keranjang.KeranjangScreen
 import com.kkfishing.app.presentation.order.OrderScreen
 import com.kkfishing.app.presentation.transaksi.TransaksiScreen
+import kotlinx.coroutines.launch
 
 @Composable
 fun CanteenRoute(onBack: () -> Unit, onOpenKeranjang: () -> Unit) {
@@ -37,6 +38,7 @@ fun KeranjangRoute(onBack: () -> Unit, onCheckout: () -> Unit) {
 
 @Composable
 fun OrderRoute(onBack: () -> Unit) {
+    val scope = rememberCoroutineScope()
     val repo = remember { PesananRepository(ApiClient.retrofit.create(PesananApi::class.java)) }
     var list by remember { mutableStateOf<List<Pesanan>>(emptyList()) }
     var refresh by remember { mutableIntStateOf(0) }
@@ -46,12 +48,18 @@ fun OrderRoute(onBack: () -> Unit) {
     OrderScreen(
         pesananList = list,
         onRefresh = { refresh++ },
-        onUpdateStatus = { id, status -> runCatching { repo.updateStatus(id, status) }; refresh++ }
+        onUpdateStatus = { id, status ->
+            scope.launch {
+                runCatching { repo.updateStatus(id, status) }
+                refresh++
+            }
+        }
     )
 }
 
 @Composable
 fun CashierRoute(onBack: () -> Unit) {
+    val scope = rememberCoroutineScope()
     val repo = remember { PesananRepository(ApiClient.retrofit.create(PesananApi::class.java)) }
     var list by remember { mutableStateOf<List<Pesanan>>(emptyList()) }
     var refresh by remember { mutableIntStateOf(0) }
@@ -61,12 +69,18 @@ fun CashierRoute(onBack: () -> Unit) {
     CashierScreen(
         pesananList = list,
         onRefresh = { refresh++ },
-        onUpdateStatus = { id, status -> runCatching { repo.updateStatus(id, status) }; refresh++ }
+        onUpdateStatus = { id, status ->
+            scope.launch {
+                runCatching { repo.updateStatus(id, status) }
+                refresh++
+            }
+        }
     )
 }
 
 @Composable
 fun TransaksiRoute(onBack: () -> Unit) {
+    val scope = rememberCoroutineScope()
     val repo = remember { TransaksiRepository(ApiClient.retrofit.create(TransaksiApi::class.java)) }
     var list by remember { mutableStateOf<List<Transaksi>>(emptyList()) }
     var refresh by remember { mutableIntStateOf(0) }
@@ -77,14 +91,17 @@ fun TransaksiRoute(onBack: () -> Unit) {
         transaksiList = list,
         onRefresh = { refresh++ },
         onCreateTransaksi = { pesananId, metode, status, total, tgl ->
-            runCatching { repo.createTransaksi(pesananId, metode, status, total, tgl) }
-            refresh++
+            scope.launch {
+                runCatching { repo.createTransaksi(pesananId, metode, status, total, tgl) }
+                refresh++
+            }
         }
     )
 }
 
 @Composable
 fun HasilPancingRoute(onBack: () -> Unit) {
+    val scope = rememberCoroutineScope()
     val repo = remember { HasilPancingRepository(ApiClient.retrofit.create(HasilPancingApi::class.java)) }
     var list by remember { mutableStateOf<List<HasilPancing>>(emptyList()) }
     var refresh by remember { mutableIntStateOf(0) }
@@ -95,8 +112,10 @@ fun HasilPancingRoute(onBack: () -> Unit) {
         hasilList = list,
         onRefresh = { refresh++ },
         onCreateHasil = { userId, kolamId, jumlah, bobot, tgl, catatan ->
-            runCatching { repo.createHasilPancing(userId, kolamId, jumlah, bobot, tgl, catatan) }
-            refresh++
+            scope.launch {
+                runCatching { repo.createHasilPancing(userId, kolamId, jumlah, bobot, tgl, catatan) }
+                refresh++
+            }
         }
     )
 }

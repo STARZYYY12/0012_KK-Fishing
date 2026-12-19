@@ -1,7 +1,9 @@
 package com.kkfishing.app.data.repository
 
 import com.kkfishing.app.data.model.Pesanan
+import com.kkfishing.app.data.remote.CreatePesananRequest
 import com.kkfishing.app.data.remote.PesananApi
+import com.kkfishing.app.data.remote.UpdateStatusRequest
 
 class PesananRepository(private val api: PesananApi) {
     suspend fun getPesanan(): List<Pesanan> = api.getPesanan().data ?: emptyList()

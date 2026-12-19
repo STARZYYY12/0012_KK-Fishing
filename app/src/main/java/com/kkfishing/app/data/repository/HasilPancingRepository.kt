@@ -1,7 +1,9 @@
 package com.kkfishing.app.data.repository
 
 import com.kkfishing.app.data.model.HasilPancing
+import com.kkfishing.app.data.remote.CreateHasilPancingRequest
 import com.kkfishing.app.data.remote.HasilPancingApi
+import com.kkfishing.app.data.remote.UpdateHasilPancingRequest
 
 class HasilPancingRepository(private val api: HasilPancingApi) {
     suspend fun getHasilPancing(): List<HasilPancing> = api.getHasilPancing().data ?: emptyList()

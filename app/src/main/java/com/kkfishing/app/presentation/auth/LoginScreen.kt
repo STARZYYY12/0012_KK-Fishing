@@ -42,13 +42,13 @@ fun LoginScreen(
     val error by authViewModel.error.collectAsStateWithLifecycle()
     val isLoading by authViewModel.loading.collectAsStateWithLifecycle()
 
-    fun validateEmail(email: String): String =
-        if (email.isBlank()) "Email wajib diisi"
-        else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) "Format email tidak valid"
+    fun validateEmail(value: String): String =
+        if (value.isBlank()) "Email wajib diisi"
+        else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(value).matches()) "Format email tidak valid"
         else ""
 
-    fun validatePassword(password: String): String =
-        if (password.isBlank()) "Password wajib diisi"
+    fun validatePassword(value: String): String =
+        if (value.isBlank()) "Password wajib diisi"
         else ""
 
     fun handleLogin() {
@@ -83,7 +83,7 @@ fun LoginScreen(
                 label = { Text("Email / Username") },
                 modifier = Modifier.fillMaxWidth(),
                 isError = emailError.isNotEmpty(),
-                error = { Text(emailError) },
+                supportingText = { if (emailError.isNotEmpty()) Text(emailError) },
                 singleLine = true
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -97,7 +97,7 @@ fun LoginScreen(
                 label = { Text("Password") },
                 modifier = Modifier.fillMaxWidth(),
                 isError = passwordError.isNotEmpty(),
-                error = { Text(passwordError) },
+                supportingText = { if (passwordError.isNotEmpty()) Text(passwordError) },
                 visualTransformation = PasswordVisualTransformation(),
                 singleLine = true
             )

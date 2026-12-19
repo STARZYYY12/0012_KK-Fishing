@@ -7,13 +7,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.kkfishing.app.data.local.Session
 import com.kkfishing.app.data.model.KeranjangItem
+import com.kkfishing.app.data.model.ProdukKantin
 import com.kkfishing.app.data.remote.ApiClient
 import com.kkfishing.app.data.remote.KeranjangApi
+import com.kkfishing.app.data.remote.ProdukApi
 import com.kkfishing.app.data.repository.KeranjangRepository
+import com.kkfishing.app.data.repository.ProdukRepository
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -21,23 +23,32 @@ fun KeranjangScreen(
     onBack: () -> Unit,
     onCheckout: () -> Unit
 ) {
-    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val keranjangRepo = remember { KeranjangRepository(ApiClient.retrofit.create(KeranjangApi::class.java)) }
+    val produkRepo = remember { ProdukRepository(ApiClient.retrofit.create(ProdukApi::class.java)) }
 
     var items by remember { mutableStateOf<List<KeranjangItem>>(emptyList()) }
+    var produkList by remember { mutableStateOf<List<ProdukKantin>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf<String?>(null) }
 
     suspend fun load() {
         isLoading = true
-        items = runCatching { keranjangRepo.getKeranjang() }.getOrDefault(emptyList())
+        val keranjang = runCatching { keranjangRepo.getKeranjang() }.getOrDefault(emptyList())
+        val produks = runCatching { produkRepo.getProduk() }.getOrDefault(emptyList())
+        items = keranjang
+        produkList = produks
         isLoading = false
     }
 
     LaunchedEffect(Unit) { load() }
 
-    val total = remember(items) {
-        items.sumOf { (it.produk?.harga ?: 0.0) * it.jumlah }
+    val itemsWithProduk = remember(items, produkList) {
+        items.map { it.copy(produk = produkList.find { p -> p.id == it.produkKantinId }) }
+    }
+
+    val total = remember(itemsWithProduk) {
+        itemsWithProduk.sumOf { (it.produk?.harga ?: 0.0) * it.jumlah }
     }
 
     Scaffold(
@@ -49,8 +60,7 @@ fun KeranjangScreen(
                 },
                 actions = {
                     TextButton(onClick = {
-                        runCatching { keranjangRepo.addItem(Session.currentUser?.id ?: 0, 0, 1) }
-                        load()
+                        scope.launch { load() }
                     }) { Text("Refresh") }
                 }
             )
@@ -65,7 +75,7 @@ fun KeranjangScreen(
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-            } else if (items.isEmpty()) {
+            } else if (itemsWithProduk.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text("Keranjang kosong")
                 }
@@ -75,7 +85,7 @@ fun KeranjangScreen(
                     contentPadding = PaddingValues(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(items) { item ->
+                    items(itemsWithProduk) { item ->
                         val produk = item.produk
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(12.dp)) {
@@ -86,19 +96,25 @@ fun KeranjangScreen(
                                     OutlinedButton(
                                         onClick = {
                                             val newJumlah = (item.jumlah - 1).coerceAtLeast(1)
-                                            runCatching { keranjangRepo.updateItem(item.id, newJumlah) }
-                                            load()
+                                            scope.launch {
+                                                runCatching { keranjangRepo.updateItem(item.id, newJumlah) }
+                                                load()
+                                            }
                                         }
                                     ) { Text("-") }
                                     OutlinedButton(
                                         onClick = {
-                                            runCatching { keranjangRepo.updateItem(item.id, item.jumlah + 1) }
-                                            load()
+                                            scope.launch {
+                                                runCatching { keranjangRepo.updateItem(item.id, item.jumlah + 1) }
+                                                load()
+                                            }
                                         }
                                     ) { Text("+") }
                                     TextButton(onClick = {
-                                        runCatching { keranjangRepo.removeItem(item.id) }
-                                        load()
+                                        scope.launch {
+                                            runCatching { keranjangRepo.removeItem(item.id) }
+                                            load()
+                                        }
                                     }) { Text("Hapus") }
                                 }
                             }

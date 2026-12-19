@@ -1,7 +1,9 @@
 package com.kkfishing.app.data.repository
 
 import com.kkfishing.app.data.model.Transaksi
+import com.kkfishing.app.data.remote.CreateTransaksiRequest
 import com.kkfishing.app.data.remote.TransaksiApi
+import com.kkfishing.app.data.remote.UpdateTransaksiRequest
 
 class TransaksiRepository(private val api: TransaksiApi) {
     suspend fun getTransaksi(): List<Transaksi> = api.getTransaksi().data ?: emptyList()
