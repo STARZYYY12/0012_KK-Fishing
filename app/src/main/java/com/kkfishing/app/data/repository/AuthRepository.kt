@@ -3,6 +3,7 @@ package com.kkfishing.app.data.repository
 import com.kkfishing.app.data.local.TokenStore
 import com.kkfishing.app.data.model.User
 import com.kkfishing.app.data.remote.AuthApi
+import com.kkfishing.app.data.remote.AuthPayload
 import com.kkfishing.app.data.remote.LoginRequest
 import com.kkfishing.app.data.remote.RefreshRequest
 import com.kkfishing.app.data.remote.RegisterRequest
