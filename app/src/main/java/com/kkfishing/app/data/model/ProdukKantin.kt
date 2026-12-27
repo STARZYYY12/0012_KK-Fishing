@@ -2,7 +2,7 @@ package com.kkfishing.app.data.model
 
 data class ProdukKantin(
     val id: Int,
-    val kode: String,
+    val kode: String? = null,
     val nama: String,
     val kategoriId: Int,
     val harga: Double,

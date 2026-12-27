@@ -13,6 +13,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,100 +25,87 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kkfishing.app.data.model.User
 
 @Composable
 fun RegisterScreen(
-    onRegisterSuccess: (User) -> Unit,
+    onRegisterSuccess: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory(context))
+    val state by authViewModel.state.collectAsStateWithLifecycle()
 
-    var username by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var usernameError by remember { mutableStateOf("") }
-    var emailError by remember { mutableStateOf("") }
-    var passwordError by remember { mutableStateOf("") }
-    val error by authViewModel.error.collectAsStateWithLifecycle()
-    val isLoading by authViewModel.loading.collectAsStateWithLifecycle()
+    var konfirmasi by remember { mutableStateOf("") }
+    var errorLokal by remember { mutableStateOf("") }
 
-    fun handleRegister() {
-        usernameError = if (username.isBlank()) "Username wajib diisi" else ""
-        emailError = when {
-            email.isBlank() -> "Email wajib diisi"
-            !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Format email tidak valid"
-            else -> ""
-        }
-        passwordError = when {
-            password.isBlank() -> "Password wajib diisi"
-            password.length < 8 -> "Password minimal 8 karakter"
-            else -> ""
-        }
-        if (usernameError.isNotEmpty() || emailError.isNotEmpty() || passwordError.isNotEmpty()) return
-        authViewModel.register(username, email, password) { user -> onRegisterSuccess(user) }
+    LaunchedEffect(state.user) {
+        if (state.user != null) onRegisterSuccess()
     }
 
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
+    fun validasi(): String = when {
+        name.isBlank() -> "Nama wajib diisi"
+        !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Format email tidak valid"
+        password.length < 8 -> "Password minimal 8 karakter"
+        password != konfirmasi -> "Konfirmasi password tidak sama"
+        else -> ""
+    }
+
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = "Register",
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Text("Daftar Akun", style = MaterialTheme.typography.headlineMedium)
             Spacer(modifier = Modifier.height(24.dp))
 
             OutlinedTextField(
-                value = username,
-                onValueChange = {
-                    username = it
-                    if (usernameError.isNotEmpty()) usernameError = ""
-                },
-                label = { Text("Username") },
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Nama lengkap") },
                 modifier = Modifier.fillMaxWidth(),
-                isError = usernameError.isNotEmpty(),
-                supportingText = { if (usernameError.isNotEmpty()) Text(usernameError) },
                 singleLine = true
             )
             Spacer(modifier = Modifier.height(8.dp))
+
             OutlinedTextField(
                 value = email,
-                onValueChange = {
-                    email = it
-                    if (emailError.isNotEmpty()) emailError = ""
-                },
+                onValueChange = { email = it },
                 label = { Text("Email") },
                 modifier = Modifier.fillMaxWidth(),
-                isError = emailError.isNotEmpty(),
-                supportingText = { if (emailError.isNotEmpty()) Text(emailError) },
                 singleLine = true
             )
             Spacer(modifier = Modifier.height(8.dp))
+
             OutlinedTextField(
                 value = password,
-                onValueChange = {
-                    password = it
-                    if (passwordError.isNotEmpty()) passwordError = ""
-                },
-                label = { Text("Password") },
+                onValueChange = { password = it },
+                label = { Text("Password (min. 8 karakter)") },
                 modifier = Modifier.fillMaxWidth(),
-                isError = passwordError.isNotEmpty(),
-                supportingText = { if (passwordError.isNotEmpty()) Text(passwordError) },
                 visualTransformation = PasswordVisualTransformation(),
                 singleLine = true
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            if (error != null) {
+            OutlinedTextField(
+                value = konfirmasi,
+                onValueChange = { konfirmasi = it },
+                label = { Text("Ulangi password") },
+                modifier = Modifier.fillMaxWidth(),
+                visualTransformation = PasswordVisualTransformation(),
+                singleLine = true
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            val pesanError = errorLokal.ifBlank { state.error ?: "" }
+            if (pesanError.isNotEmpty()) {
                 Text(
-                    text = "❌ $error",
+                    text = "❌ $pesanError",
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -125,16 +113,20 @@ fun RegisterScreen(
             }
 
             Button(
-                onClick = { handleRegister() },
+                onClick = {
+                    val salah = validasi()
+                    errorLokal = salah
+                    if (salah.isEmpty()) authViewModel.register(name.trim(), email.trim(), password)
+                },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !isLoading
+                enabled = !state.loading
             ) {
-                if (isLoading) Text("Loading...") else Text("Register")
+                Text(if (state.loading) "Loading..." else "Register")
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            TextButton(onClick = onBackClick) {
-                Text("Already have an account? Login")
-            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            TextButton(onClick = onBackClick) { Text("Sudah punya akun? Login") }
         }
     }
 }

@@ -10,7 +10,8 @@ data class RegisterRequest(val name: String, val email: String, val password: St
 data class RefreshRequest(val refreshToken: String)
 
 data class AuthPayload(
-    val user: User,
+    // /api/auth/refresh tidak selalu mengirim user -> nullable.
+    val user: User? = null,
     val accessToken: String,
     val refreshToken: String
 )

@@ -1,0 +1,90 @@
+package com.kkfishing.app.presentation.transaksi
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.kkfishing.app.core.ServiceLocator
+import com.kkfishing.app.data.model.Transaksi
+import com.kkfishing.app.data.repository.TransaksiRepository
+import com.kkfishing.app.ui.UiState
+import com.kkfishing.app.ui.pesanRamah
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+data class TransaksiFilter(
+    val status: String? = null,
+    val metodeBayar: String? = null,
+    val dari: String? = null,
+    val sampai: String? = null
+)
+
+// Layar transaksi (khusus ADMIN): catat, lihat + filter, tandai LUNAS.
+// Semua akses data lewat repository; UI tidak menyentuh Retrofit.
+class TransaksiViewModel(
+    private val repository: TransaksiRepository = ServiceLocator.transaksiRepository
+) : ViewModel() {
+
+    private val _state = MutableStateFlow<UiState<List<Transaksi>>>(UiState.Loading)
+    val state: StateFlow<UiState<List<Transaksi>>> = _state.asStateFlow()
+
+    private val _pesan = MutableStateFlow<String?>(null)
+    val pesan: StateFlow<String?> = _pesan.asStateFlow()
+
+    var filter: TransaksiFilter = TransaksiFilter()
+        private set
+
+    init {
+        muat()
+    }
+
+    fun muat() {
+        _state.value = UiState.Loading
+        viewModelScope.launch {
+            try {
+                val data = repository.getTransaksi(
+                    status = filter.status,
+                    metodeBayar = filter.metodeBayar,
+                    dari = filter.dari,
+                    sampai = filter.sampai
+                )
+                _state.value = if (data.isEmpty()) UiState.Empty else UiState.Success(data)
+            } catch (e: Exception) {
+                _state.value = UiState.Error(e.pesanRamah())
+            }
+        }
+    }
+
+    fun terapkanFilter(status: String?, metodeBayar: String?, dari: String?, sampai: String?) {
+        filter = TransaksiFilter(status, metodeBayar, dari, sampai)
+        muat()
+    }
+
+    fun catat(pesananId: Int?, bookingId: Int?, metodeBayar: String) {
+        viewModelScope.launch {
+            try {
+                val trx = repository.createTransaksi(pesananId, bookingId, metodeBayar)
+                _pesan.value = "Transaksi ${trx.kode ?: trx.id} tercatat (Rp ${trx.totalBayar})"
+                muat()
+            } catch (e: Exception) {
+                _pesan.value = e.pesanRamah()
+            }
+        }
+    }
+
+    fun tandaiLunas(id: Int) {
+        viewModelScope.launch {
+            try {
+                val trx = repository.updateStatus(id, "LUNAS")
+                _pesan.value = "Transaksi ${trx.kode ?: trx.id} ditandai LUNAS"
+                muat()
+            } catch (e: Exception) {
+                _pesan.value = e.pesanRamah()
+            }
+        }
+    }
+
+    fun bersihkanPesan() {
+        _pesan.value = null
+    }
+}

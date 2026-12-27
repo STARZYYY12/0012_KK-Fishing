@@ -1,0 +1,195 @@
+package com.kkfishing.app.presentation.booking
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kkfishing.app.ui.UiState
+import com.kkfishing.app.ui.components.AutoHapusPesan
+import com.kkfishing.app.ui.components.PesanBar
+import com.kkfishing.app.ui.components.WhenState
+
+// Booking kolam: customer membuat booking, admin menyetujui / mengubah status / membatalkan.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BookingScreen(
+    onBack: () -> Unit,
+    viewModel: BookingViewModel = viewModel()
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val pesan by viewModel.pesan.collectAsStateWithLifecycle()
+    AutoHapusPesan(pesan, viewModel::bersihkanPesan)
+
+    var showForm by remember { mutableStateOf(false) }
+
+    // Data form (dipakai tombol "Booking Baru")
+    var kolamTerpilih by remember { mutableStateOf<Int?>(null) }
+    var tanggal by remember { mutableStateOf("") }
+    var jamMulai by remember { mutableStateOf("") }
+    var jamSelesai by remember { mutableStateOf("") }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Booking Kolam") },
+                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
+                actions = {
+                    TextButton(onClick = { showForm = true }) { Text("Booking Baru") }
+                    TextButton(onClick = { viewModel.muat() }) { Text("Refresh") }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            PesanBar(pesan)
+
+            WhenState(state, onRetry = viewModel::muat, pesanKosong = "Belum ada booking") { ui ->
+                if (ui.admin) {
+                    Text(
+                        "Sebagai ADMIN: setujui booking (PENDING -> DISETUJUI) atau ubah statusnya.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
+
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(ui.bookings) { b ->
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text(
+                                    "Booking ${b.kode ?: b.id}",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text("Kolam #${b.kolamId} · ${b.tanggal} · ${b.jamMulai ?: "-"}–${b.jamSelesai ?: "-"}")
+                                Text("Total: Rp ${b.totalHarga}")
+                                Text("Status: ${b.status}")
+
+                                if (ui.admin) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Button(
+                                            onClick = { viewModel.ubahStatus(b.id, "DISETUJUI") },
+                                            enabled = b.status == "PENDING"
+                                        ) { Text("Setujui") }
+                                        Button(
+                                            onClick = { viewModel.ubahStatus(b.id, "BERLANGSUNG") },
+                                            enabled = b.status == "DISETUJUI"
+                                        ) { Text("Mulai") }
+                                        Button(
+                                            onClick = { viewModel.ubahStatus(b.id, "SELESAI") },
+                                            enabled = b.status == "BERLANGSUNG"
+                                        ) { Text("Selesai") }
+                                    }
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    OutlinedButton(
+                                        onClick = { viewModel.batalkan(b.id) },
+                                        enabled = b.status == "PENDING" || b.status == "DISETUJUI"
+                                    ) { Text("Batalkan") }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showForm) {
+        AlertDialog(
+            onDismissRequest = { showForm = false },
+            title = { Text("Booking Baru") },
+            text = {
+                Column {
+                    Text(
+                        "Pilih kolam bertarif, lalu isi tanggal (YYYY-MM-DD) dan jam HH:MM. " +
+                            "Total dihitung otomatis oleh server.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    val daftarKolam = (state as? UiState.Success<BookingUi>)?.data?.kolam ?: emptyList()
+                    if (daftarKolam.isEmpty()) {
+                        Text("Belum ada kolam. Admin harus menambah kolam + tarif dulu.")
+                    }
+                    daftarKolam.forEach { k ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            FilterChip(
+                                selected = kolamTerpilih == k.id,
+                                onClick = { kolamTerpilih = k.id },
+                                label = { Text("${k.nama} (Rp ${k.harga}/jam)") }
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = tanggal,
+                        onValueChange = { tanggal = it },
+                        label = { Text("Tanggal (YYYY-MM-DD)") },
+                        singleLine = true
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = jamMulai,
+                        onValueChange = { jamMulai = it },
+                        label = { Text("Jam mulai (HH:MM)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = jamSelesai,
+                        onValueChange = { jamSelesai = it },
+                        label = { Text("Jam selesai (HH:MM)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showForm = false
+                    viewModel.buatBooking(kolamTerpilih ?: 0, tanggal.trim(), jamMulai.trim(), jamSelesai.trim())
+                }) { Text("Simpan") }
+            },
+            dismissButton = { TextButton(onClick = { showForm = false }) { Text("Batal") } }
+        )
+    }
+}

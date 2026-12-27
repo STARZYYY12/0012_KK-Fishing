@@ -10,4 +10,7 @@ sealed class Screen(val route: String) {
     object Orders : Screen("orders")
     object Cashier : Screen("cashier")
     object Transaksi : Screen("transaksi")
+    object Booking : Screen("booking")
+    object Kolam : Screen("kolam")
+    object Staf : Screen("staf")
 }

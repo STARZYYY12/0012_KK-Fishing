@@ -6,81 +6,77 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.kkfishing.app.data.local.TokenStore
+import com.kkfishing.app.core.ServiceLocator
+import com.kkfishing.app.data.local.Session
 import com.kkfishing.app.data.model.User
-import com.kkfishing.app.data.remote.AuthApi
-import com.kkfishing.app.data.remote.ApiClient
 import com.kkfishing.app.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+// State layar auth: loading = Loading, user != null = Success,
+// error != null = Error, semua kosong = Empty (form siap diisi).
+data class AuthUiState(
+    val loading: Boolean = false,
+    val user: User? = null,
+    val error: String? = null
+)
+
 class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
-    private val _loading = MutableStateFlow(false)
-    val loading: StateFlow<Boolean> = _loading.asStateFlow()
 
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error.asStateFlow()
+    private val _state = MutableStateFlow(AuthUiState())
+    val state: StateFlow<AuthUiState> = _state.asStateFlow()
 
-    private val _user = MutableStateFlow<User?>(null)
-    val user: StateFlow<User?> = _user.asStateFlow()
-
-    fun login(email: String, password: String, onSuccess: (User) -> Unit) {
-        _loading.value = true
-        _error.value = null
+    fun login(email: String, password: String) {
+        _state.value = AuthUiState(loading = true)
         viewModelScope.launch {
             try {
-                val result = repository.login(email, password)
-                _loading.value = false
-                if (result.success && result.user != null) {
-                    _user.value = result.user
-                    onSuccess(result.user)
+                val hasil = repository.login(email, password)
+                _state.value = if (hasil.success && hasil.user != null) {
+                    Session.currentUser = hasil.user
+                    AuthUiState(user = hasil.user)
                 } else {
-                    _error.value = result.message
+                    AuthUiState(error = hasil.message)
                 }
             } catch (e: Exception) {
-                _loading.value = false
-                _error.value = "Terjadi kesalahan: ${e.message ?: "unknown"}"
+                _state.value = AuthUiState(error = "Terjadi kesalahan: ${e.message ?: "unknown"}")
             }
         }
     }
 
-    fun register(name: String, email: String, password: String, onSuccess: (User) -> Unit) {
-        _loading.value = true
-        _error.value = null
+    fun register(name: String, email: String, password: String) {
+        _state.value = AuthUiState(loading = true)
         viewModelScope.launch {
             try {
-                val result = repository.register(name, email, password)
-                _loading.value = false
-                if (result.success && result.user != null) {
-                    _user.value = result.user
-                    onSuccess(result.user)
+                val hasil = repository.register(name, email, password)
+                _state.value = if (hasil.success && hasil.user != null) {
+                    Session.currentUser = hasil.user
+                    AuthUiState(user = hasil.user)
                 } else {
-                    _error.value = result.message
+                    AuthUiState(error = hasil.message)
                 }
             } catch (e: Exception) {
-                _loading.value = false
-                _error.value = "Terjadi kesalahan: ${e.message ?: "unknown"}"
+                _state.value = AuthUiState(error = "Terjadi kesalahan: ${e.message ?: "unknown"}")
             }
         }
     }
 
     fun logout() {
         viewModelScope.launch {
-            try { repository.logout() } catch (_: Exception) { }
+            runCatching { repository.logout() }
         }
-        _user.value = null
+        Session.currentUser = null
+        _state.value = AuthUiState()
+    }
+
+    fun resetError() {
+        _state.value = _state.value.copy(error = null)
     }
 
     companion object {
         fun factory(context: Context): ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val tokenStore = TokenStore(context.applicationContext)
-                val authApi = ApiClient.retrofit.create(AuthApi::class.java)
-                val repository = AuthRepository(authApi, tokenStore)
-                AuthViewModel(repository)
-            }
+            initializer { AuthViewModel(ServiceLocator.authRepository(context)) }
         }
     }
 }

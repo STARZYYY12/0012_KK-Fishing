@@ -1,68 +1,72 @@
 package com.kkfishing.app.presentation.keranjang
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.kkfishing.app.data.model.KeranjangItem
-import com.kkfishing.app.data.model.ProdukKantin
-import com.kkfishing.app.data.remote.ApiClient
-import com.kkfishing.app.data.remote.KeranjangApi
-import com.kkfishing.app.data.remote.ProdukApi
-import com.kkfishing.app.data.repository.KeranjangRepository
-import com.kkfishing.app.data.repository.ProdukRepository
-import kotlinx.coroutines.launch
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kkfishing.app.ui.components.AutoHapusPesan
+import com.kkfishing.app.ui.components.PesanBar
+import com.kkfishing.app.ui.components.WhenState
 
+// Keranjang: ubah jumlah/hapus item lalu buat pesanan (butuh bookingId + kolamId).
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KeranjangScreen(
     onBack: () -> Unit,
-    onCheckout: () -> Unit
+    onPesananDibuat: () -> Unit,
+    viewModel: KeranjangViewModel = viewModel()
 ) {
-    val scope = rememberCoroutineScope()
-    val keranjangRepo = remember { KeranjangRepository(ApiClient.retrofit.create(KeranjangApi::class.java)) }
-    val produkRepo = remember { ProdukRepository(ApiClient.retrofit.create(ProdukApi::class.java)) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val pesan by viewModel.pesan.collectAsStateWithLifecycle()
+    val pesananDibuat by viewModel.pesananDibuat.collectAsStateWithLifecycle()
 
-    var items by remember { mutableStateOf<List<KeranjangItem>>(emptyList()) }
-    var produkList by remember { mutableStateOf<List<ProdukKantin>>(emptyList()) }
-    var isLoading by remember { mutableStateOf(true) }
-    var message by remember { mutableStateOf<String?>(null) }
+    AutoHapusPesan(pesan, viewModel::bersihkanPesan)
 
-    suspend fun load() {
-        isLoading = true
-        val keranjang = runCatching { keranjangRepo.getKeranjang() }.getOrDefault(emptyList())
-        val produks = runCatching { produkRepo.getProduk() }.getOrDefault(emptyList())
-        items = keranjang
-        produkList = produks
-        isLoading = false
+    LaunchedEffect(pesananDibuat) {
+        if (pesananDibuat != null) {
+            viewModel.resetPesananDibuat()
+            onPesananDibuat()
+        }
     }
 
-    LaunchedEffect(Unit) { load() }
-
-    val itemsWithProduk = remember(items, produkList) {
-        items.map { it.copy(produk = produkList.find { p -> p.id == it.produkKantinId }) }
-    }
-
-    val total = remember(itemsWithProduk) {
-        itemsWithProduk.sumOf { (it.produk?.harga ?: 0.0) * it.jumlah }
-    }
+    var showDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Keranjang") },
-                navigationIcon = {
-                    TextButton(onClick = onBack) { Text("Back") }
-                },
-                actions = {
-                    TextButton(onClick = {
-                        scope.launch { load() }
-                    }) { Text("Refresh") }
-                }
+                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
+                actions = { TextButton(onClick = { viewModel.muat() }) { Text("Refresh") } }
             )
         }
     ) { padding ->
@@ -71,51 +75,31 @@ fun KeranjangScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            if (isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            } else if (itemsWithProduk.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Keranjang kosong")
-                }
-            } else {
+            PesanBar(pesan)
+
+            WhenState(state, onRetry = viewModel::muat, pesanKosong = "Keranjang kosong") { ui ->
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(itemsWithProduk) { item ->
-                        val produk = item.produk
+                    items(ui.baris) { baris ->
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(12.dp)) {
-                                Text(produk?.nama ?: "Produk ${item.produkKantinId}", style = MaterialTheme.typography.titleMedium)
-                                Text("Rp ${produk?.harga ?: 0.0} x ${item.jumlah}")
+                                Text(
+                                    baris.produk?.nama ?: "Produk ${baris.item.produkKantinId}",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text("Rp ${baris.produk?.harga ?: 0.0} x ${baris.item.jumlah} = Rp ${baris.subtotal}")
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedButton(
-                                        onClick = {
-                                            val newJumlah = (item.jumlah - 1).coerceAtLeast(1)
-                                            scope.launch {
-                                                runCatching { keranjangRepo.updateItem(item.id, newJumlah) }
-                                                load()
-                                            }
-                                        }
-                                    ) { Text("-") }
-                                    OutlinedButton(
-                                        onClick = {
-                                            scope.launch {
-                                                runCatching { keranjangRepo.updateItem(item.id, item.jumlah + 1) }
-                                                load()
-                                            }
-                                        }
-                                    ) { Text("+") }
-                                    TextButton(onClick = {
-                                        scope.launch {
-                                            runCatching { keranjangRepo.removeItem(item.id) }
-                                            load()
-                                        }
-                                    }) { Text("Hapus") }
+                                    OutlinedButton(onClick = {
+                                        viewModel.ubahJumlah(baris.item.id, baris.item.jumlah - 1)
+                                    }) { Text("-") }
+                                    OutlinedButton(onClick = {
+                                        viewModel.ubahJumlah(baris.item.id, baris.item.jumlah + 1)
+                                    }) { Text("+") }
+                                    TextButton(onClick = { viewModel.hapus(baris.item.id) }) { Text("Hapus") }
                                 }
                             }
                         }
@@ -123,23 +107,65 @@ fun KeranjangScreen(
                 }
 
                 Text(
-                    text = "Total: Rp $total",
+                    text = "Total: Rp ${ui.total}",
                     modifier = Modifier.padding(12.dp),
                     style = MaterialTheme.typography.titleMedium
                 )
                 Button(
-                    onClick = onCheckout,
+                    onClick = { showDialog = true },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(12.dp)
-                ) {
-                    Text("Buat Pesanan")
-                }
-            }
-
-            message?.let {
-                Text(it, modifier = Modifier.padding(12.dp))
+                ) { Text("Buat Pesanan") }
             }
         }
+    }
+
+    if (showDialog) {
+        var bookingId by remember { mutableStateOf("") }
+        var kolamId by remember { mutableStateOf("") }
+
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text("Buat Pesanan") },
+            text = {
+                Column {
+                    Text(
+                        "Pesanan butuh booking yang sudah DISETUJUI/BERLANGSUNG.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = bookingId,
+                        onValueChange = { bookingId = it.filter { c -> c.isDigit() } },
+                        label = { Text("ID Booking") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = kolamId,
+                        onValueChange = { kolamId = it.filter { c -> c.isDigit() } },
+                        label = { Text("ID Kolam") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = bookingId.isNotBlank() && kolamId.isNotBlank(),
+                    onClick = {
+                        val b = bookingId.toIntOrNull()
+                        val k = kolamId.toIntOrNull()
+                        if (b != null && k != null) {
+                            showDialog = false
+                            viewModel.buatPesanan(b, k)
+                        }
+                    }
+                ) { Text("Simpan") }
+            },
+            dismissButton = { TextButton(onClick = { showDialog = false }) { Text("Batal") } }
+        )
     }
 }

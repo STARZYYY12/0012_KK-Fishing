@@ -34,21 +34,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.kkfishing.app.data.model.Transaksi
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kkfishing.app.ui.components.AutoHapusPesan
+import com.kkfishing.app.ui.components.PesanBar
+import com.kkfishing.app.ui.components.WhenState
 
-// Layar transaksi: HANYA untuk ADMIN (backend mengembalikan 403 untuk kasir/customer).
-// Admin mencatat pembayaran pesanan/booking, melihat daftar, memfilter, dan menandai LUNAS.
+// Transaksi (khusus ADMIN): catat pembayaran pesanan/booking, filter, tandai LUNAS.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransaksiScreen(
-    transaksiList: List<Transaksi>,
-    pesan: String?,
-    onRefresh: () -> Unit,
-    onTerapkanFilter: (status: String?, metodeBayar: String?, dari: String?, sampai: String?) -> Unit,
-    onTandaiLunas: (Int) -> Unit,
-    onCreateTransaksi: (pesananId: Int?, bookingId: Int?, metodeBayar: String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    viewModel: TransaksiViewModel = viewModel()
 ) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val pesan by viewModel.pesan.collectAsStateWithLifecycle()
+    AutoHapusPesan(pesan, viewModel::bersihkanPesan)
+
     var statusFilter by remember { mutableStateOf<String?>(null) }
     var metodeFilter by remember { mutableStateOf<String?>(null) }
     var dariFilter by remember { mutableStateOf("") }
@@ -62,7 +64,7 @@ fun TransaksiScreen(
                 navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
                 actions = {
                     TextButton(onClick = { showDialog = true }) { Text("Catat") }
-                    TextButton(onClick = onRefresh) { Text("Refresh") }
+                    TextButton(onClick = { viewModel.muat() }) { Text("Refresh") }
                 }
             )
         }
@@ -73,7 +75,8 @@ fun TransaksiScreen(
                 .padding(padding)
                 .padding(horizontal = 12.dp)
         ) {
-            // Filter status
+            PesanBar(pesan)
+
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = statusFilter == null,
@@ -92,7 +95,6 @@ fun TransaksiScreen(
                 )
             }
 
-            // Filter metode
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = metodeFilter == null,
@@ -111,7 +113,6 @@ fun TransaksiScreen(
                 )
             }
 
-            // Filter tanggal (dibayar_pada)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = dariFilter,
@@ -132,7 +133,7 @@ fun TransaksiScreen(
 
             Button(
                 onClick = {
-                    onTerapkanFilter(
+                    viewModel.terapkanFilter(
                         statusFilter,
                         metodeFilter,
                         dariFilter.ifBlank { null },
@@ -144,35 +145,31 @@ fun TransaksiScreen(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            if (pesan != null) {
-                Text(pesan, color = MaterialTheme.colorScheme.error)
-                Spacer(modifier = Modifier.height(4.dp))
-            }
-
-            if (transaksiList.isEmpty()) {
-                Text("Belum ada transaksi untuk filter ini.")
-            }
-
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(transaksiList) { t ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(
-                                text = "${t.kode ?: "TRX-${t.id}"} · ${t.target}",
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                            Text("Metode: ${t.metodeBayar} · Status: ${t.status}")
-                            Text("Total: Rp ${formatRupiah(t.totalBayar)}")
-                            Text("Dibayar pada: ${t.dibayarPada ?: "-"}")
-                            if (t.buktiBayar != null) Text("Bukti: ${t.buktiBayar}")
-                            if (t.status != "LUNAS") {
-                                Spacer(modifier = Modifier.height(8.dp))
-                                OutlinedButton(onClick = { onTandaiLunas(t.id) }) {
-                                    Text("Tandai Lunas")
+            WhenState(
+                state = state,
+                onRetry = viewModel::muat,
+                pesanKosong = "Belum ada transaksi untuk filter ini"
+            ) { list ->
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(list) { t ->
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text(
+                                    "${t.kode ?: "TRX-${t.id}"} · ${t.target}",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text("Metode: ${t.metodeBayar} · Status: ${t.status}")
+                                Text("Total: Rp ${t.totalBayar}")
+                                Text("Dibayar pada: ${t.dibayarPada ?: "-"}")
+                                if (t.status != "LUNAS") {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    OutlinedButton(onClick = { viewModel.tandaiLunas(t.id) }) {
+                                        Text("Tandai Lunas")
+                                    }
                                 }
                             }
                         }
@@ -227,8 +224,7 @@ fun TransaksiScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Total dihitung otomatis oleh server dari data pesanan/booking. " +
-                            "Bukti bayar (opsional, khusus TRANSFER) diunggah lewat web/API admin.",
+                        "Total dihitung otomatis server dari pesanan/booking.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -240,7 +236,7 @@ fun TransaksiScreen(
                         val id = idTarget.toIntOrNull()
                         if (id != null) {
                             showDialog = false
-                            onCreateTransaksi(
+                            viewModel.catat(
                                 if (tipe == "PESANAN") id else null,
                                 if (tipe == "BOOKING") id else null,
                                 metode
@@ -249,16 +245,7 @@ fun TransaksiScreen(
                     }
                 ) { Text("Simpan") }
             },
-            dismissButton = {
-                TextButton(onClick = { showDialog = false }) { Text("Batal") }
-            }
+            dismissButton = { TextButton(onClick = { showDialog = false }) { Text("Batal") } }
         )
     }
-}
-
-private fun formatRupiah(nilai: Double): String {
-    val bulat = nilai.toLong()
-    val teks = bulat.toString()
-    val reversed = teks.reversed().chunked(3).joinToString(".").reversed()
-    return reversed
 }

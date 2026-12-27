@@ -13,6 +13,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,23 +25,25 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kkfishing.app.data.model.User
 
 @Composable
 fun LoginScreen(
-    onLoginSuccess: (User) -> Unit,
+    onLoginSuccess: () -> Unit,
     onRegisterClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory(context))
+    val state by authViewModel.state.collectAsStateWithLifecycle()
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var emailError by remember { mutableStateOf("") }
     var passwordError by remember { mutableStateOf("") }
-    val error by authViewModel.error.collectAsStateWithLifecycle()
-    val isLoading by authViewModel.loading.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.user) {
+        if (state.user != null) onLoginSuccess()
+    }
 
     fun validateEmail(value: String): String =
         if (value.isBlank()) "Email wajib diisi"
@@ -48,15 +51,7 @@ fun LoginScreen(
         else ""
 
     fun validatePassword(value: String): String =
-        if (value.isBlank()) "Password wajib diisi"
-        else ""
-
-    fun handleLogin() {
-        emailError = validateEmail(email)
-        passwordError = validatePassword(password)
-        if (emailError.isNotEmpty() || passwordError.isNotEmpty()) return
-        authViewModel.login(email, password) { user -> onLoginSuccess(user) }
-    }
+        if (value.isBlank()) "Password wajib diisi" else ""
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -68,10 +63,7 @@ fun LoginScreen(
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = "KK Fishing",
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Text("KK Fishing", style = MaterialTheme.typography.headlineMedium)
             Spacer(modifier = Modifier.height(32.dp))
 
             OutlinedTextField(
@@ -80,7 +72,7 @@ fun LoginScreen(
                     email = it
                     if (emailError.isNotEmpty()) emailError = ""
                 },
-                label = { Text("Email / Username") },
+                label = { Text("Email") },
                 modifier = Modifier.fillMaxWidth(),
                 isError = emailError.isNotEmpty(),
                 supportingText = { if (emailError.isNotEmpty()) Text(emailError) },
@@ -103,9 +95,9 @@ fun LoginScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            if (error != null) {
+            if (state.error != null) {
                 Text(
-                    text = "❌ $error",
+                    text = "❌ ${state.error}",
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -113,21 +105,23 @@ fun LoginScreen(
             }
 
             Button(
-                onClick = { handleLogin() },
+                onClick = {
+                    emailError = validateEmail(email)
+                    passwordError = validatePassword(password)
+                    if (emailError.isEmpty() && passwordError.isEmpty()) {
+                        authViewModel.login(email.trim(), password)
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !isLoading && emailError.isEmpty() && passwordError.isEmpty()
+                enabled = !state.loading
             ) {
-                if (isLoading) {
-                    Text("Loading...")
-                } else {
-                    Text("Login")
-                }
+                Text(if (state.loading) "Loading..." else "Login")
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
             TextButton(onClick = onRegisterClick) {
-                Text("Don't have an account? Register")
+                Text("Belum punya akun? Register")
             }
         }
     }

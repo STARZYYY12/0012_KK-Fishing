@@ -1,11 +1,12 @@
 package com.kkfishing.app.data.repository
 
+import com.kkfishing.app.data.local.Session
 import com.kkfishing.app.data.local.TokenStore
 import com.kkfishing.app.data.model.User
-import com.kkfishing.app.data.remote.ApiClient
 import com.kkfishing.app.data.remote.AuthApi
 import com.kkfishing.app.data.remote.AuthPayload
 import com.kkfishing.app.data.remote.LoginRequest
+import com.kkfishing.app.data.remote.ProfileApi
 import com.kkfishing.app.data.remote.RefreshRequest
 import com.kkfishing.app.data.remote.RegisterRequest
 import com.kkfishing.app.data.remote.ResponseData
@@ -22,6 +23,7 @@ data class AuthResult(
 
 class AuthRepository(
     private val authApi: AuthApi,
+    private val profileApi: ProfileApi,
     private val tokenStore: TokenStore
 ) {
     private suspend fun handle(
@@ -32,10 +34,7 @@ class AuthRepository(
             val body = response.body()
             val payload = if (response.isSuccessful) body?.data else null
             if (payload != null) {
-                if (save) {
-                    tokenStore.saveTokens(payload.accessToken, payload.refreshToken)
-                    ApiClient.setToken(payload.accessToken)
-                }
+                if (save) tokenStore.saveTokens(payload.accessToken, payload.refreshToken)
                 AuthResult(true, body?.message ?: "Berhasil", payload.user, payload.accessToken, payload.refreshToken)
             } else {
                 AuthResult(false, body?.message ?: "Request gagal (${response.code()})")
@@ -58,6 +57,17 @@ class AuthRepository(
 
     suspend fun logout() {
         tokenStore.clearTokens()
-        ApiClient.clearToken()
+        Session.currentUser = null
+    }
+
+    // Dipanggil saat aplikasi dibuka: pulihkan token dari DataStore lalu ambil profil.
+    // 401 ditangani otomatis oleh ApiClient (tukar refresh token lalu ulangi sekali).
+    suspend fun pulihkanSesi(): User? {
+        val adaToken = tokenStore.muatKeMemori()
+        if (!adaToken) return null
+        val response = runCatching { profileApi.getProfile() }.getOrNull() ?: return null
+        val user = if (response.isSuccessful) response.body()?.data else null
+        if (user != null) Session.currentUser = user
+        return user
     }
 }

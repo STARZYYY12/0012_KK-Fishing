@@ -6,16 +6,42 @@ Aplikasi Android untuk manajemen kolam ikan dan pemesanan kantin.
 
 - Kotlin
 - Jetpack Compose + Material 3
-- MVVM
+- MVVM (ViewModel + StateFlow)
 - Navigation Compose
 - StateFlow / Coroutines
 - Retrofit + OkHttp + Gson
 - DataStore (token)
 
+## Arsitektur (WAJIB MVVM)
+
+```
+Compose Screen  ->  ViewModel (StateFlow<UiState>)  ->  Repository  ->  Retrofit/API
+```
+
+- Layar (Compose) **tidak pernah** memanggil Repository/Retrofit langsung; hanya memanggil ViewModel.
+- Semua layar memakai `UiState`: `Loading`, `Success(data)`, `Empty`, `Error(pesan)` (lihat `ui/UiState.kt`).
+- Dependency dibuat di satu tempat: `core/ServiceLocator.kt`.
+- Error jaringan (`IOException`, timeout, `UnknownHostException`, HTTP error) ditangkap ViewModel dan
+  diubah menjadi `UiState.Error` lewat `Throwable.pesanRamah()` — aplikasi tidak crash.
+
+| Layar | ViewModel | State |
+|---|---|---|
+| Splash | `SplashViewModel` | StateFlow tujuan (HOME/LOGIN) |
+| Login | `AuthViewModel` | `AuthUiState` (loading/user/error) |
+| Register | `AuthViewModel` | `AuthUiState` |
+| Home | `HomeViewModel` | StateFlow user + logout |
+| Booking | `BookingViewModel` | `UiState<BookingUi>` |
+| Kelola Kolam | `KolamViewModel` | `UiState<List<Kolam>>` |
+| Canteen | `CanteenViewModel` | `UiState<CanteenUi>` |
+| Keranjang | `KeranjangViewModel` | `UiState<KeranjangUi>` |
+| Pesanan | `OrderViewModel` | `UiState<List<Pesanan>>` |
+| Kasir | `CashierViewModel` | `UiState<List<Pesanan>>` + pesan |
+| Transaksi | `TransaksiViewModel` | `UiState<List<Transaksi>>` + filter |
+| Akun Staf | `StafViewModel` | `UiState<List<StafAkun>>` + filter |
+
 ## Setup
 
 ```powershell
-# Buka folder project
 cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 
 # Build
@@ -27,11 +53,11 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 
 ## Alur Aplikasi
 
-1. Splash (1.5 detik) → Login
-2. Login → Home
-3. Home → Canteen (lihat menu, tambah ke keranjang)
-4. Canteen → Keranjang → Buat Pesanan (link ke booking + kolam)
-5. Pesanan → Kasir (update status)
+1. Splash (memulihkan sesi dari DataStore) → Home bila token masih valid, selain itu Login
+2. Login → Home (menu berbeda per role: Customer / Kasir / Admin)
+3. Customer: Booking Kolam → Canteen → Keranjang → Buat Pesanan → Pesanan Saya
+4. Admin: setujui booking, kelola kolam + tarif, catat transaksi, kelola akun staf
+5. Kasir: Pesanan Masuk (proses status, batalkan sebelum DIPROSES)
 6. Logout → Login
 
 ## Status Per Hari
@@ -58,22 +84,49 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 18 | Auth connect ke backend (Retrofit + DataStore + ViewModel) + fix ResponseData | ✅ |
 | 19 | Canteen + Keranjang screens + wire semua navigation | ✅ |
 | 20 | Testing backend (auth validation) + README final | ✅ |
+| 21 | MVVM penuh: ViewModel + StateFlow semua layar, sesi & refresh token otomatis, network security config | ✅ (belum di-build di sini) |
+| 22 | Layar booking (customer buat, admin setujui), kelola kolam + tarif, kasir batal pesanan, akun staf | ✅ (belum di-build di sini) |
 
-> Catatan: backend test lolos (6/6). Android belum bisa di-build di environment ini (tidak ada JDK), jadi build final verifikasi di Android Studio.
+> Backend test lolos (82 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
+> build & uji di Android Studio wajib dilakukan sebelum demo.
+
+## Cara Menguji Refresh Token (poin 9)
+
+1. **Sesi pulih saat aplikasi dibuka**
+   - Login sebagai admin/customer → tutup aplikasi (swipe dari recents) → buka lagi.
+   - Splash memanggil `GET /api/profile` dengan token dari DataStore; bila valid langsung masuk Home.
+   - Kalau token tidak ada/kedaluwarsa + refresh token mati → otomatis ke Login.
+
+2. **Access token kedaluwarsa → ditukar otomatis (401 + Authenticator)**
+   - Di backend `KK-Fishing-Backend/.env` set `JWT_EXPIRES_IN=1m`, lalu restart `npm run dev`.
+   - Login di aplikasi, tunggu > 1 menit, buka layar Canteen/Pesanan lalu tekan Refresh.
+   - Request pertama gagal 401, OkHttp `Authenticator` memanggil `POST /api/auth/refresh`,
+     menyimpan token baru ke DataStore, lalu **mengulang request sekali** → data tetap tampil.
+
+3. **Refresh token gagal → sesi dihapus, kembali ke Login**
+   - Login, lalu di DB hapus token-nya: `DELETE FROM refresh_tokens WHERE user_id = <id>;`
+     (atau cabut `REFRESH_SECRET` di .env lalu restart backend).
+   - Setelah access token kedaluwarsa, buka layar apa pun yang memanggil API.
+   - Aplikasi menampilkan Login kembali (event `AuthEvents.sesiBerakhir`) dan token di DataStore dibersihkan.
 
 ## Alur Navigasi
 
 ```
-Splash (1.5s) → Login ⇄ Register
-Login → Home → Canteen → Keranjang → Pesanan → Kasir → Logout → Login
+Splash -> (sesi valid ? Home : Login)
+Login ⇄ Register
+Home -> Booking | Kolam (admin) | Staf (admin) | Canteen -> Keranjang -> Pesanan
+     -> Kasir (kasir/admin) | Transaksi (admin) | Logout -> Login
 ```
 
 ## Dependency
 
-Lihat `gradle/libs.versions.toml`.
+Lihat `gradle/libs.versions.toml` (Retrofit, Gson, OkHttp logging, DataStore, Compose BOM, lifecycle-compose).
 
 ## Catatan
 
-- Remote URL: `https://github.com/STARZYYY12/0012_KK-Fishingg.git`
+- Remote URL: `https://github.com/STARZYYY12/0012_KK-Fishing.git` (branch `master`)
 - Emulator: Pixel 6 API 37
-- Backend: `http://10.0.2.2:3000`
+- Backend: `http://10.0.2.2:3000` (cleartext hanya diizinkan untuk host ini + localhost lewat
+  `res/xml/network_security_config.xml`; `usesCleartextTraffic` global sudah dihapus)
+- Token: access 15 menit, refresh 7 hari; disimpan di DataStore + cermin di memori (`TokenMemory`)
+- Tarif kolam (`kolam.harga`) wajib > 0, kalau tidak server menolak booking (400)

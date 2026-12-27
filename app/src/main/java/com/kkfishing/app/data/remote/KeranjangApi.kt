@@ -1,6 +1,7 @@
 package com.kkfishing.app.data.remote
 
 import com.kkfishing.app.data.model.KeranjangItem
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -13,14 +14,14 @@ data class UpdateKeranjangRequest(val jumlah: Int)
 
 interface KeranjangApi {
     @GET("api/keranjang")
-    suspend fun getKeranjang(): ResponseData<List<KeranjangItem>>
+    suspend fun getKeranjang(): Response<ResponseData<List<KeranjangItem>>>
 
     @POST("api/keranjang")
-    suspend fun addItem(@Body body: AddKeranjangRequest): ResponseData<KeranjangItem>
+    suspend fun addItem(@Body body: AddKeranjangRequest): Response<ResponseData<KeranjangItem>>
 
     @PATCH("api/keranjang/{id}")
-    suspend fun updateItem(@Path("id") id: Int, @Body body: UpdateKeranjangRequest): ResponseData<KeranjangItem>
+    suspend fun updateItem(@Path("id") id: Int, @Body body: UpdateKeranjangRequest): Response<ResponseData<KeranjangItem>>
 
     @DELETE("api/keranjang/{id}")
-    suspend fun removeItem(@Path("id") id: Int): ResponseData<Any>
+    suspend fun removeItem(@Path("id") id: Int): Response<ResponseData<Any>>
 }

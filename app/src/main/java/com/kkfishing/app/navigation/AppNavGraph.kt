@@ -1,97 +1,154 @@
 package com.kkfishing.app.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.kkfishing.app.data.local.AuthEvents
 import com.kkfishing.app.data.local.Session
-import com.kkfishing.app.presentation.auth.HomeScreen
 import com.kkfishing.app.presentation.auth.LoginScreen
 import com.kkfishing.app.presentation.auth.RegisterScreen
 import com.kkfishing.app.presentation.auth.SplashScreen
+import com.kkfishing.app.presentation.auth.SplashViewModel
+import com.kkfishing.app.presentation.booking.BookingScreen
+import com.kkfishing.app.presentation.canteen.CanteenScreen
+import com.kkfishing.app.presentation.cashier.CashierScreen
+import com.kkfishing.app.presentation.home.HomeScreen
+import com.kkfishing.app.presentation.keranjang.KeranjangScreen
+import com.kkfishing.app.presentation.kolam.KolamScreen
+import com.kkfishing.app.presentation.order.OrderScreen
+import com.kkfishing.app.presentation.staf.StafScreen
+import com.kkfishing.app.presentation.transaksi.TransaksiScreen
 
 @Composable
 fun AppNavGraph(
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+
+    // Refresh token gagal (401 berulang) -> sesi dihapus, kembali ke Login.
+    LaunchedEffect(Unit) {
+        AuthEvents.sesiBerakhir.collect {
+            Session.currentUser = null
+            navController.navigate(Screen.Login.route) {
+                popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = Screen.Splash.route,
         modifier = modifier
     ) {
         composable(Screen.Splash.route) {
-            SplashScreen(
-                onTimeout = {
-                    navController.navigate(Screen.Login.route) {
+            val splashViewModel: SplashViewModel = viewModel(factory = SplashViewModel.factory(context))
+            val tujuan by splashViewModel.tujuan.collectAsStateWithLifecycle()
+
+            SplashScreen()
+
+            LaunchedEffect(tujuan) {
+                when (tujuan) {
+                    SplashViewModel.Tujuan.HOME -> navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Splash.route) { inclusive = true }
                     }
+                    SplashViewModel.Tujuan.LOGIN -> navController.navigate(Screen.Login.route) {
+                        popUpTo(Screen.Splash.route) { inclusive = true }
+                    }
+                    null -> Unit
                 }
-            )
+            }
         }
+
         composable(Screen.Login.route) {
             LoginScreen(
-                onLoginSuccess = { user ->
-                    Session.currentUser = user
+                onLoginSuccess = {
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Login.route) { inclusive = true }
                         launchSingleTop = true
                     }
                 },
-                onRegisterClick = {
-                    navController.navigate(Screen.Register.route)
-                }
+                onRegisterClick = { navController.navigate(Screen.Register.route) }
             )
         }
+
         composable(Screen.Register.route) {
             RegisterScreen(
-                onRegisterSuccess = { user ->
-                    Session.currentUser = user
+                onRegisterSuccess = {
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Register.route) { inclusive = true }
                         launchSingleTop = true
                     }
                 },
-                onBackClick = {
-                    navController.popBackStack()
-                }
+                onBackClick = { navController.popBackStack() }
             )
         }
+
         composable(Screen.Home.route) {
             HomeScreen(
+                onBookingClick = { navController.navigate(Screen.Booking.route) },
+                onKolamClick = { navController.navigate(Screen.Kolam.route) },
+                onStafClick = { navController.navigate(Screen.Staf.route) },
                 onCanteenClick = { navController.navigate(Screen.Canteen.route) },
                 onOrdersClick = { navController.navigate(Screen.Orders.route) },
                 onCashierClick = { navController.navigate(Screen.Cashier.route) },
                 onTransaksiClick = { navController.navigate(Screen.Transaksi.route) },
-                onLogoutClick = {
-                    Session.currentUser = null
+                onLogoutSelesai = {
                     navController.navigate(Screen.Login.route) {
                         popUpTo(Screen.Home.route) { inclusive = true }
                     }
                 }
             )
         }
+
         composable(Screen.Canteen.route) {
-            CanteenRoute(
+            CanteenScreen(
                 onBack = { navController.popBackStack() },
                 onOpenKeranjang = { navController.navigate(Screen.Keranjang.route) }
             )
         }
+
         composable(Screen.Keranjang.route) {
-            KeranjangRoute(
+            KeranjangScreen(
                 onBack = { navController.popBackStack() },
-                onCheckout = { navController.navigate(Screen.Orders.route) }
+                onPesananDibuat = {
+                    navController.navigate(Screen.Orders.route) {
+                        popUpTo(Screen.Keranjang.route) { inclusive = true }
+                    }
+                }
             )
         }
-        composable(Screen.Cashier.route) {
-            CashierRoute(onBack = { navController.popBackStack() })
-        }
+
         composable(Screen.Orders.route) {
-            OrderRoute(onBack = { navController.popBackStack() })
+            OrderScreen(onBack = { navController.popBackStack() })
         }
+
+        composable(Screen.Cashier.route) {
+            CashierScreen(onBack = { navController.popBackStack() })
+        }
+
         composable(Screen.Transaksi.route) {
-            TransaksiRoute(onBack = { navController.popBackStack() })
+            TransaksiScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(Screen.Booking.route) {
+            BookingScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(Screen.Kolam.route) {
+            KolamScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(Screen.Staf.route) {
+            StafScreen(onBack = { navController.popBackStack() })
         }
     }
 }
