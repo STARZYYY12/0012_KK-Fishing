@@ -2,6 +2,7 @@ package com.kkfishing.app.data.repository
 
 import com.kkfishing.app.data.local.TokenStore
 import com.kkfishing.app.data.model.User
+import com.kkfishing.app.data.remote.ApiClient
 import com.kkfishing.app.data.remote.AuthApi
 import com.kkfishing.app.data.remote.AuthPayload
 import com.kkfishing.app.data.remote.LoginRequest
@@ -31,7 +32,10 @@ class AuthRepository(
             val body = response.body()
             val payload = if (response.isSuccessful) body?.data else null
             if (payload != null) {
-                if (save) tokenStore.saveTokens(payload.accessToken, payload.refreshToken)
+                if (save) {
+                    tokenStore.saveTokens(payload.accessToken, payload.refreshToken)
+                    ApiClient.setToken(payload.accessToken)
+                }
                 AuthResult(true, body?.message ?: "Berhasil", payload.user, payload.accessToken, payload.refreshToken)
             } else {
                 AuthResult(false, body?.message ?: "Request gagal (${response.code()})")
@@ -54,5 +58,6 @@ class AuthRepository(
 
     suspend fun logout() {
         tokenStore.clearTokens()
+        ApiClient.clearToken()
     }
 }

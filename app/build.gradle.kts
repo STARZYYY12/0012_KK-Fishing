@@ -49,6 +49,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson)
+    implementation(libs.gson)
     implementation(libs.okhttp.logging)
     implementation(libs.datastore.preferences)
 }

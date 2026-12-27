@@ -73,18 +73,52 @@ fun TransaksiRoute(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val repo = remember { TransaksiRepository(ApiClient.retrofit.create(TransaksiApi::class.java)) }
     var list by remember { mutableStateOf<List<Transaksi>>(emptyList()) }
+    var pesan by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
-    LaunchedEffect(refresh) {
-        list = runCatching { repo.getTransaksi() }.getOrDefault(emptyList())
+    var filterStatus by remember { mutableStateOf<String?>(null) }
+    var filterMetode by remember { mutableStateOf<String?>(null) }
+    var filterDari by remember { mutableStateOf<String?>(null) }
+    var filterSampai by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(refresh, filterStatus, filterMetode, filterDari, filterSampai) {
+        runCatching { repo.getTransaksi(filterStatus, filterMetode, filterDari, filterSampai) }
+            .onSuccess {
+                list = it
+                pesan = null
+            }
+            .onFailure { pesan = "Gagal memuat transaksi: ${it.message}" }
     }
+
     TransaksiScreen(
         transaksiList = list,
+        pesan = pesan,
         onRefresh = { refresh++ },
-        onCreateTransaksi = { pesananId, metode, status, total, tgl ->
+        onTerapkanFilter = { status, metode, dari, sampai ->
+            filterStatus = status
+            filterMetode = metode
+            filterDari = dari
+            filterSampai = sampai
+        },
+        onTandaiLunas = { id ->
             scope.launch {
-                runCatching { repo.createTransaksi(pesananId, metode, status, total, tgl) }
-                refresh++
+                runCatching { repo.updateStatus(id, "LUNAS") }
+                    .onSuccess {
+                        pesan = "Transaksi ${it.kode ?: it.id} ditandai LUNAS"
+                        refresh++
+                    }
+                    .onFailure { pesan = "Gagal tandai lunas: ${it.message}" }
             }
-        }
+        },
+        onCreateTransaksi = { pesananId, bookingId, metode ->
+            scope.launch {
+                runCatching { repo.createTransaksi(pesananId, bookingId, metode) }
+                    .onSuccess {
+                        pesan = "Transaksi tercatat: ${it.kode ?: it.id} (Rp ${it.totalBayar})"
+                        refresh++
+                    }
+                    .onFailure { pesan = "Gagal mencatat transaksi: ${it.message}" }
+            }
+        },
+        onBack = onBack
     )
 }

@@ -1,36 +1,38 @@
 package com.kkfishing.app.data.remote
 
 import com.kkfishing.app.data.model.Transaksi
+import retrofit2.Response
 import retrofit2.http.Body
-import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.POST
-import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
+// Total TIDAK dikirim: server menghitung dari pesanan/booking.
+// Isi tepat salah satu: pesananId atau bookingId (null otomatis tidak dikirim Gson).
 data class CreateTransaksiRequest(
-    val pesananId: Int,
-    val metodeBayar: String,
-    val status: String,
-    val totalBayar: Double,
-    val tanggalBayar: String?
+    val pesananId: Int? = null,
+    val bookingId: Int? = null,
+    val metodeBayar: String
 )
 
-data class UpdateTransaksiRequest(val metodeBayar: String? = null, val status: String? = null, val totalBayar: Double? = null, val tanggalBayar: String? = null)
+data class UpdateTransaksiStatusRequest(val status: String)
 
 interface TransaksiApi {
     @GET("api/transaksi")
-    suspend fun getTransaksi(): ResponseData<List<Transaksi>>
-
-    @GET("api/transaksi/{id}")
-    suspend fun getTransaksi(@Path("id") id: Int): ResponseData<Transaksi>
+    suspend fun getTransaksi(
+        @Query("status") status: String? = null,
+        @Query("metodeBayar") metodeBayar: String? = null,
+        @Query("dari") dari: String? = null,
+        @Query("sampai") sampai: String? = null,
+        @Query("pesananId") pesananId: Int? = null,
+        @Query("bookingId") bookingId: Int? = null
+    ): Response<ResponseData<List<Transaksi>>>
 
     @POST("api/transaksi")
-    suspend fun createTransaksi(@Body body: CreateTransaksiRequest): ResponseData<Transaksi>
+    suspend fun createTransaksi(@Body body: CreateTransaksiRequest): Response<ResponseData<Transaksi>>
 
-    @PUT("api/transaksi/{id}")
-    suspend fun updateTransaksi(@Path("id") id: Int, @Body body: UpdateTransaksiRequest): ResponseData<Transaksi>
-
-    @DELETE("api/transaksi/{id}")
-    suspend fun deleteTransaksi(@Path("id") id: Int): ResponseData<Transaksi>
+    @PATCH("api/transaksi/{id}/status")
+    suspend fun updateStatus(@Path("id") id: Int, @Body body: UpdateTransaksiStatusRequest): Response<ResponseData<Transaksi>>
 }
