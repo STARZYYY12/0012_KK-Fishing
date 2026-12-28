@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -21,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,10 +48,12 @@ fun LoginScreen(
         if (state.user != null) onLoginSuccess()
     }
 
-    fun validateEmail(value: String): String =
-        if (value.isBlank()) "Email wajib diisi"
-        else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(value).matches()) "Format email tidak valid"
+    fun validateEmail(value: String): String {
+        val bersih = value.trim()
+        return if (bersih.isBlank()) "Email wajib diisi"
+        else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(bersih).matches()) "Format email tidak valid"
         else ""
+    }
 
     fun validatePassword(value: String): String =
         if (value.isBlank()) "Password wajib diisi" else ""
@@ -69,14 +74,16 @@ fun LoginScreen(
             OutlinedTextField(
                 value = email,
                 onValueChange = {
-                    email = it
+                    // Spasi dari keyboard/autofill/copy-paste dibuang supaya validasi tidak gagal.
+                    email = it.filterNot { c -> c.isWhitespace() }
                     if (emailError.isNotEmpty()) emailError = ""
                 },
                 label = { Text("Email") },
                 modifier = Modifier.fillMaxWidth(),
                 isError = emailError.isNotEmpty(),
                 supportingText = { if (emailError.isNotEmpty()) Text(emailError) },
-                singleLine = true
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next)
             )
             Spacer(modifier = Modifier.height(8.dp))
 

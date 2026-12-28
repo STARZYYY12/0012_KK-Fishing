@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -21,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,12 +49,15 @@ fun RegisterScreen(
         if (state.user != null) onRegisterSuccess()
     }
 
-    fun validasi(): String = when {
-        name.isBlank() -> "Nama wajib diisi"
-        !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Format email tidak valid"
-        password.length < 8 -> "Password minimal 8 karakter"
-        password != konfirmasi -> "Konfirmasi password tidak sama"
-        else -> ""
+    fun validasi(): String {
+        val emailBersih = email.trim()
+        return when {
+            name.isBlank() -> "Nama wajib diisi"
+            !android.util.Patterns.EMAIL_ADDRESS.matcher(emailBersih).matches() -> "Format email tidak valid"
+            password.length < 8 -> "Password minimal 8 karakter"
+            password != konfirmasi -> "Konfirmasi password tidak sama"
+            else -> ""
+        }
     }
 
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -75,10 +81,11 @@ fun RegisterScreen(
 
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it },
+                onValueChange = { email = it.filterNot { c -> c.isWhitespace() } },
                 label = { Text("Email") },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next)
             )
             Spacer(modifier = Modifier.height(8.dp))
 
