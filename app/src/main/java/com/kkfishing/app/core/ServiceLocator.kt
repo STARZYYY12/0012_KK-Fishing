@@ -8,6 +8,7 @@ import com.kkfishing.app.data.remote.BookingApi
 import com.kkfishing.app.data.remote.KategoriApi
 import com.kkfishing.app.data.remote.KeranjangApi
 import com.kkfishing.app.data.remote.KolamApi
+import com.kkfishing.app.data.remote.LaporanApi
 import com.kkfishing.app.data.remote.PesananApi
 import com.kkfishing.app.data.remote.ProdukApi
 import com.kkfishing.app.data.remote.ProfileApi
@@ -18,6 +19,7 @@ import com.kkfishing.app.data.repository.BookingRepository
 import com.kkfishing.app.data.repository.KategoriRepository
 import com.kkfishing.app.data.repository.KeranjangRepository
 import com.kkfishing.app.data.repository.KolamRepository
+import com.kkfishing.app.data.repository.LaporanRepository
 import com.kkfishing.app.data.repository.PesananRepository
 import com.kkfishing.app.data.repository.ProdukRepository
 import com.kkfishing.app.data.repository.StafRepository
@@ -39,6 +41,7 @@ object ServiceLocator {
     private val bookingApi: BookingApi by lazy { retrofit.create(BookingApi::class.java) }
     private val kolamApi: KolamApi by lazy { retrofit.create(KolamApi::class.java) }
     private val stafApi: StafApi by lazy { retrofit.create(StafApi::class.java) }
+    private val laporanApi: LaporanApi by lazy { retrofit.create(LaporanApi::class.java) }
 
     fun authRepository(context: Context): AuthRepository =
         AuthRepository(authApi, profileApi, TokenStore.get(context))
@@ -51,4 +54,5 @@ object ServiceLocator {
     val bookingRepository: BookingRepository by lazy { BookingRepository(bookingApi) }
     val kolamRepository: KolamRepository by lazy { KolamRepository(kolamApi) }
     val stafRepository: StafRepository by lazy { StafRepository(stafApi) }
+    val laporanRepository: LaporanRepository by lazy { LaporanRepository(laporanApi) }
 }

@@ -38,6 +38,7 @@ Compose Screen  ->  ViewModel (StateFlow<UiState>)  ->  Repository  ->  Retrofit
 | Kasir | `CashierViewModel` | `UiState<List<Pesanan>>` + pesan |
 | Transaksi | `TransaksiViewModel` | `UiState<List<Transaksi>>` + filter |
 | Akun Staf | `StafViewModel` | `UiState<List<StafAkun>>` + filter |
+| Dashboard & Laporan | `DashboardViewModel` | `UiState<DashboardUi>` + filter tanggal/metode |
 
 ## Setup
 
@@ -86,8 +87,9 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 20 | Testing backend (auth validation) + README final | ✅ |
 | 21 | MVVM penuh: ViewModel + StateFlow semua layar, sesi & refresh token otomatis, network security config | ✅ (belum di-build di sini) |
 | 22 | Layar booking (customer buat, admin setujui), kelola kolam + tarif, kasir batal pesanan, akun staf | ✅ (belum di-build di sini) |
+| 23 | Fase 3: Dashboard & laporan pendapatan (admin) — kartu ringkasan, filter tanggal/metode, grafik batang per hari/bulan, rincian transaksi LUNAS | ✅ (belum di-build di sini) |
 
-> Backend test lolos (82 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
+> Backend test lolos (98 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
 > build & uji di Android Studio wajib dilakukan sebelum demo.
 
 ## Cara Menguji Refresh Token (poin 9)

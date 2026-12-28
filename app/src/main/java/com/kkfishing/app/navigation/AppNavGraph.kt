@@ -19,6 +19,7 @@ import com.kkfishing.app.presentation.auth.SplashViewModel
 import com.kkfishing.app.presentation.booking.BookingScreen
 import com.kkfishing.app.presentation.canteen.CanteenScreen
 import com.kkfishing.app.presentation.cashier.CashierScreen
+import com.kkfishing.app.presentation.dashboard.DashboardScreen
 import com.kkfishing.app.presentation.home.HomeScreen
 import com.kkfishing.app.presentation.keranjang.KeranjangScreen
 import com.kkfishing.app.presentation.kolam.KolamScreen
@@ -101,6 +102,7 @@ fun AppNavGraph(
                 onOrdersClick = { navController.navigate(Screen.Orders.route) },
                 onCashierClick = { navController.navigate(Screen.Cashier.route) },
                 onTransaksiClick = { navController.navigate(Screen.Transaksi.route) },
+                onDashboardClick = { navController.navigate(Screen.Dashboard.route) },
                 onLogoutSelesai = {
                     navController.navigate(Screen.Login.route) {
                         popUpTo(Screen.Home.route) { inclusive = true }
@@ -149,6 +151,10 @@ fun AppNavGraph(
 
         composable(Screen.Staf.route) {
             StafScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(Screen.Dashboard.route) {
+            DashboardScreen(onBack = { navController.popBackStack() })
         }
     }
 }

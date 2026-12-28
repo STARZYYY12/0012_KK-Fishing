@@ -35,6 +35,7 @@ fun HomeScreen(
     onOrdersClick: () -> Unit,
     onCashierClick: () -> Unit,
     onTransaksiClick: () -> Unit,
+    onDashboardClick: () -> Unit,
     onLogoutSelesai: () -> Unit,
     viewModel: HomeViewModel = viewModel()
 ) {
@@ -75,6 +76,7 @@ fun HomeScreen(
             }
 
             if (isAdmin) {
+                Menu("Dashboard & Laporan", onDashboardClick)
                 Menu("Booking Kolam (setujui)", onBookingClick)
                 Menu("Kelola Kolam & Tarif", onKolamClick)
                 Menu("Akun Staf", onStafClick)
