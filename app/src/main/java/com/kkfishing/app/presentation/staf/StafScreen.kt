@@ -53,6 +53,7 @@ fun StafScreen(
     var roleFilter by remember { mutableStateOf<String?>(null) }
     var showForm by remember { mutableStateOf(false) }
     var sedangedit by remember { mutableStateOf<StafAkun?>(null) }
+    var konfirmasiNonaktif by remember { mutableStateOf<StafAkun?>(null) }
 
     Scaffold(
         topBar = {
@@ -133,7 +134,9 @@ fun StafScreen(
                                         sedangedit = s
                                         showForm = true
                                     }) { Text("Ubah") }
-                                    OutlinedButton(onClick = { viewModel.ubahAktif(s.id, !s.isActive) }) {
+                                    OutlinedButton(onClick = {
+                                        if (s.isActive) konfirmasiNonaktif = s else viewModel.ubahAktif(s.id, true)
+                                    }) {
                                         Text(if (s.isActive) "Nonaktifkan" else "Aktifkan")
                                     }
                                 }
@@ -202,6 +205,25 @@ fun StafScreen(
                 }) { Text("Simpan") }
             },
             dismissButton = { TextButton(onClick = { showForm = false }) { Text("Batal") } }
+        )
+    }
+
+    // Dialog konfirmasi sebelum menonaktifkan akun (akun nonaktif tidak bisa login).
+    val akanNonaktif = konfirmasiNonaktif
+    if (akanNonaktif != null) {
+        AlertDialog(
+            onDismissRequest = { konfirmasiNonaktif = null },
+            title = { Text("Nonaktifkan akun?") },
+            text = {
+                Text("${akanNonaktif.name} (${akanNonaktif.email}) tidak akan bisa login atau memperpanjang sesi sampai diaktifkan lagi.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    konfirmasiNonaktif = null
+                    viewModel.ubahAktif(akanNonaktif.id, false)
+                }) { Text("Ya, nonaktifkan") }
+            },
+            dismissButton = { TextButton(onClick = { konfirmasiNonaktif = null }) { Text("Batal") } }
         )
     }
 }
