@@ -93,8 +93,9 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 24 | Fase 4: layar Profil (semua role), Kelola Produk + foto (Photo Picker), unggah bukti bayar transaksi TRANSFER, dialog konfirmasi nonaktifkan staf | BELUM DIBUILD (kode selesai, verifikasi statis saja) |
 | 25 | Polish input & navigasi: semua tanggal/jam pakai DatePicker/TimePicker (booking, dashboard, transaksi), ikon profil di kanan atas, snackbar konfirmasi tambah ke keranjang + jumlah item | BELUM DIBUILD (verifikasi statis) |
 | 26 | Fix booking customer (daftar kolam selalu tampil) + admin kelola detail kolam: jenis pemancingan, jumlah lapak, harga/jam, durasi per sesi (jam selesai otomatis) | BELUM DIBUILD (verifikasi statis) |
+| 27 | Jadwal sesi mancing dari admin (SESI: Sesi 1 14:00–17:00, Sesi 2 20:00–23:00) + kolam KILOAN buka terus (bayar per kg) | BELUM DIBUILD (verifikasi statis) |
 
-> Backend test lolos (155 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
+> Backend test lolos (183 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
 > build & uji di Android Studio wajib dilakukan sebelum demo.
 
 ## Cara Menguji Refresh Token (poin 9)
@@ -136,6 +137,36 @@ Lihat `gradle/libs.versions.toml`:
   `gradle/libs.versions.toml` dan `app/build.gradle.kts`. Alasan: satu-satunya cara ringan
   memuat gambar dari URL `/uploads/...` di Compose (`AsyncImage`), sudah termasuk cache,
   tanpa permission tambahan. Tanpa library ini kita harus menulis loader + cache sendiri.
+
+## Cara Uji Manual Jadwal Sesi & Kolam Kiloan (Hari 27)
+
+Data demo setelah `npm run seed` di backend:
+```
+KF001 Kolam Galatama Lele  SESI   Rp50000/jam  3 jam/sesi
+      Sesi 1 14:00-17:00 · Sesi 2 20:00-23:00
+KF002 Kolam Lele B         SESI   Rp40000/jam  1 jam/sesi
+KF003 Kolam Ikan Mas Kiloan KILOAN Rp35000/kg  buka terus
+```
+
+1. **Admin mengatur jadwal sesi**
+   - Home admin → "Kelola Kolam & Tarif" → pada kolam sistem SESI tekan **"Atur Sesi"**.
+   - "Tambah" → nama "Sesi 1", jam mulai 14:00, jam selesai 17:00, Aktif → Simpan.
+   - Tambah lagi "Sesi 2" 20:00–23:00.
+   - Coba tambah sesi 16:00–18:00 → harus ditolak: "jam sesi bertabrakan dengan sesi lain yang aktif".
+   - "Nonaktifkan" salah satu sesi → sesi itu tidak bisa dipilih customer.
+2. **Customer booking memakai sesi**
+   - Login customer → Booking Kolam → "Booking Baru" → pilih "Kolam Galatama Lele".
+   - Muncul pilihan **Sesi mancing (jam ditentukan admin)**: "Sesi 1 · 14:00-17:00".
+   - Pilih Sesi 1 → teks berubah "Jam booking mengikuti sesi: 14:00 - 17:00" dan tidak ada isian jam manual.
+   - Pilih tanggal → Simpan → booking dibuat dengan jam 14:00–17:00 dan total dari server (Rp50000 × 3 jam = 150000).
+   - Booking kedua di sesi + tanggal yang sama → ditolak "Kamu sudah punya booking di sesi ini…".
+3. **Kolam kiloan (buka terus)**
+   - Pilih "Kolam Ikan Mas Kiloan" → muncul keterangan "Buka terus · Rp35000/kg" dan hanya isian **Jam datang**.
+   - Simpan → booking tanpa biaya sewa (total 0), keterangan "bayar per kg di kasir".
+   - Admin: Transaksi → catat transaksi untuk booking itu → boleh bernilai Rp 0.
+4. **Ubah sistem kolam**
+   - "Ubah" kolam → pilih sistem SESI atau KILOAN → Simpan. Label harga ikut berubah
+     ("Harga sewa per jam" vs "Harga per kg"), dan durasi per sesi hanya muncul untuk SESI.
 
 ## Cara Uji Manual Booking Customer & Detail Kolam (Hari 26)
 
