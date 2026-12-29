@@ -91,6 +91,7 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 22 | Layar booking (customer buat, admin setujui), kelola kolam + tarif, kasir batal pesanan, akun staf | ✅ (belum di-build di sini) |
 | 23 | Fase 3: Dashboard & laporan pendapatan (admin) — kartu ringkasan, filter tanggal/metode, grafik batang per hari/bulan, rincian transaksi LUNAS | ✅ (belum di-build di sini) |
 | 24 | Fase 4: layar Profil (semua role), Kelola Produk + foto (Photo Picker), unggah bukti bayar transaksi TRANSFER, dialog konfirmasi nonaktifkan staf | BELUM DIBUILD (kode selesai, verifikasi statis saja) |
+| 25 | Polish input & navigasi: semua tanggal/jam pakai DatePicker/TimePicker (booking, dashboard, transaksi), ikon profil di kanan atas, snackbar konfirmasi tambah ke keranjang + jumlah item | BELUM DIBUILD (verifikasi statis) |
 
 > Backend test lolos (138 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
 > build & uji di Android Studio wajib dilakukan sebelum demo.
@@ -134,6 +135,22 @@ Lihat `gradle/libs.versions.toml`:
   `gradle/libs.versions.toml` dan `app/build.gradle.kts`. Alasan: satu-satunya cara ringan
   memuat gambar dari URL `/uploads/...` di Compose (`AsyncImage`), sudah termasuk cache,
   tanpa permission tambahan. Tanpa library ini kita harus menulis loader + cache sendiri.
+
+## Cara Uji Manual Polish Input & Navigasi (Hari 25)
+
+Semua tanggal/jam sekarang dipilih lewat dialog, tidak diketik manual:
+
+1. **Booking (customer)** — Home → "Booking Kolam" → "Booking Baru":
+   - Tanggal sudah terisi hari ini; klik ikon kalender → pilih tanggal lain → ikon "Pilih".
+   - "Jam mulai"/"Jam selesai" → dialog jam 24 jam → pilih jam. Format yang terkirim tetap `HH:mm`.
+2. **Dashboard (admin)** — "Dari"/"Sampai" pakai kalender, klik "Terapkan".
+3. **Transaksi (admin)** — "Dari"/"Sampai" juga kalender.
+4. **Ikon profil** — di Home, pojok kanan atas ada ikon orang; ketuk → layar Profil Saya.
+   Menu "Profil Saya" di daftar menu sudah dihapus (hanya lewat ikon).
+5. **Canteen** — ketuk "+ Tambah" pada produk:
+   - Muncul snackbar di bawah: "Nasi Goreng berhasil ditambahkan ke keranjang".
+   - Label tombol kanan atas berubah jadi "Keranjang (1)", "Keranjang (2)", dst.
+   - Produk stok 0 → tombol "Habis" dan tidak bisa ditekan.
 
 ## Checklist Uji Manual Fase 4 (wajib di Android Studio)
 
