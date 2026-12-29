@@ -42,6 +42,7 @@ import com.kkfishing.app.ui.components.PesanBar
 import com.kkfishing.app.ui.components.TanggalField
 import com.kkfishing.app.ui.components.TanggalUtil
 import com.kkfishing.app.ui.components.WhenState
+import com.kkfishing.app.ui.Rupiah
 
 // Booking kolam: customer membuat booking, admin menyetujui / mengubah status / membatalkan.
 @OptIn(ExperimentalMaterial3Api::class)
@@ -112,7 +113,7 @@ fun BookingScreen(
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text("Kolam #${b.kolamId} · ${b.tanggal} · ${b.jamMulai ?: "-"}–${b.jamSelesai ?: "-"}")
-                                Text("Total: Rp ${b.totalHarga}")
+                                Text("Total: ${Rupiah.format(b.totalHarga)}")
                                 Text("Status: ${b.status}")
 
                                 if (ui.admin) {
@@ -185,16 +186,24 @@ fun BookingScreen(
                                     label = { Text(k.nama) }
                                 )
                                 Text(
-                                    "Jenis pemancingan: ${k.jenisIkan ?: "-"} · ${k.kapasitas} lapak",
+                                    if (k.sistem == "KILOAN") {
+                                        // Kolam kiloan tidak punya batas lapak.
+                                        "Jenis pemancingan: ${k.jenisIkan ?: "-"}"
+                                    } else {
+                                        "Jenis pemancingan: ${k.jenisIkan ?: "-"} · ${k.kapasitas} lapak"
+                                    },
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 Text(
                                     when (k.sistem) {
-                                        "KILOAN" -> "Buka terus · Rp ${k.harga}/kg" +
+                                        "KILOAN" -> buildString {
+                                            append("${Rupiah.format(k.harga)} / kg")
                                             if (k.jamBuka != null && k.jamTutup != null) {
-                                                " · ${k.jamBuka.take(5)}-${k.jamTutup.take(5)}"
-                                            } else ""
-                                        else -> "Rp ${k.harga}/jam · ${k.durasiJam} jam per sesi"
+                                                append(" · buka ${k.jamBuka.take(5)} sampai ${k.jamTutup.take(5)}")
+                                            }
+                                            append(" · dibayar setelah ditimbang")
+                                        }
+                                        else -> "${Rupiah.format(k.harga)} / sesi · ${k.durasiJam} jam per sesi"
                                     },
                                     style = MaterialTheme.typography.bodySmall
                                 )
@@ -256,7 +265,7 @@ fun BookingScreen(
                             TextButton(onClick = { jamMulai = "" }) { Text("Kosongkan") }
                         }
                         Text(
-                            "Biaya sewa Rp 0; pembayaran dihitung per kg saat timbang di kasir.",
+                            "Dibayar per kg setelah ditimbang (${Rupiah.format(kolamDipilih.harga)}/kg).",
                             style = MaterialTheme.typography.bodySmall
                         )
                     } else if (kolamDipilih != null) {
@@ -277,7 +286,7 @@ fun BookingScreen(
                             )
 
                             else -> daftarSesiTersedia.forEach { s ->
-                                val judul = "${s.nama} · ${s.jamMulai.take(5)}-${s.jamSelesai.take(5)}" +
+                                val judul = "${s.nama} (${s.jamMulai.take(5)} sampai ${s.jamSelesai.take(5)})" +
                                     " · sisa ${s.sisaKuota ?: "-"}"
                                 Column {
                                     FilterChip(
@@ -303,12 +312,44 @@ fun BookingScreen(
                                 }
                             }
                         }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            if (sesiTerpilih == null) "Pilih salah satu sesi di atas."
-                            else "Jam booking mengikuti sesi: $jamMulai - $jamSelesai",
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                        if (daftarSesiTersedia.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                if (sesiTerpilih == null) "Pilih salah satu sesi di atas."
+                                else "Jam booking mengikuti sesi: $jamMulai sampai $jamSelesai",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+
+                    // Ringkasan harga sebelum Simpan (tampilan saja; total tetap dihitung server).
+                    val kd = kolamDipilih
+                    if (kd != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(8.dp)) {
+                                if (kd.sistem == "KILOAN") {
+                                    Text(
+                                        "Dibayar per kg setelah ditimbang (${Rupiah.format(kd.harga)}/kg)",
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                } else if (sesiTerpilih != null) {
+                                    Text(
+                                        "Total ${Rupiah.format(kd.harga)}",
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                    Text(
+                                        "$jamMulai sampai $jamSelesai",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                } else {
+                                    Text(
+                                        "Pilih sesi untuk melihat total",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             },

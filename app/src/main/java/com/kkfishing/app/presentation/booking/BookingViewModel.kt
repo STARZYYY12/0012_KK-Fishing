@@ -121,7 +121,7 @@ class BookingViewModel(
                     jamSelesai = jamSelesai.ifBlank { null }
                 )
                 val infoTotal = if (hasil.totalHarga > 0) {
-                    "total Rp ${hasil.totalHarga}"
+                    "total ${com.kkfishing.app.ui.Rupiah.format(hasil.totalHarga)}"
                 } else {
                     "tanpa biaya sewa, bayar per kg di kasir"
                 }
