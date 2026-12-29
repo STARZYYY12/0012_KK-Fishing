@@ -95,6 +95,7 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 26 | Fix booking customer (daftar kolam selalu tampil) + admin kelola detail kolam: jenis pemancingan, jumlah lapak, harga/jam, durasi per sesi (jam selesai otomatis) | BELUM DIBUILD (verifikasi statis) |
 | 27 | Jadwal sesi mancing dari admin (SESI: Sesi 1 14:00–17:00, Sesi 2 20:00–23:00) + kolam KILOAN buka terus (bayar per kg) | BELUM DIBUILD (verifikasi statis) |
 | 28 | Jam operasional KILOAN (jam buka/tutup) + kuota sesi + booking memakai endpoint ketersediaan (sisa kuota, sesi penuh/lewat dinonaktifkan), jam kedatangan kiloan opsional | BELUM DIBUILD (verifikasi statis) |
+| 29 | Data usaha final: harga SESI per sesi (Rp100.000) vs KILOAN per kg (Rp35.000), format rupiah Indonesia di semua layar, dialog Booking Baru final (sesi + sisa kuota, ringkasan harga) | BELUM DIBUILD (verifikasi statis) |
 
 > Backend test lolos (208 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
 > build & uji di Android Studio wajib dilakukan sebelum demo.
@@ -139,6 +140,22 @@ Lihat `gradle/libs.versions.toml`:
   memuat gambar dari URL `/uploads/...` di Compose (`AsyncImage`), sudah termasuk cache,
   tanpa permission tambahan. Tanpa library ini kita harus menulis loader + cache sendiri.
 
+## Cara Uji Manual Format Rupiah & Dialog Booking Final (Hari 29)
+
+1. **Format rupiah** — semua harga tampil `Rp100.000`, `Rp35.000`, `Rp12.500` (titik ribuan,
+   tanpa `.0`, tanpa spasi setelah `Rp`). Cek di: Home (pendapatan), Kelola Kolam (tarif),
+   Kantin (harga produk), Keranjang, Pesanan, Kasir, Transaksi, dan Laporan.
+   Tidak boleh ada lagi teks seperti `Rp 40000.0/jam`.
+2. **Daftar kolam di dialog Booking** — hanya dua kolam dari API: **Galatama Lele** dan
+   **Ikan Mas Kiloan**. Galatama: "Rp100.000 / sesi · 3 jam per sesi" + "20 lapak".
+   Kiloan: "Rp35.000 / kg · buka 08.00 sampai 23.00 · dibayar setelah ditimbang" **tanpa** jumlah lapak.
+3. **Galatama + tanggal** — muncul "Sesi 1 (14.00 sampai 17.00) · sisa 20" dan
+   "Sesi 2 (20.00 sampai 23.00) · sisa 20". Sesi penuh/sudah lewat tampil non-aktif dengan alasan.
+   Teks "Pilih salah satu sesi di atas." hanya muncul bila memang ada sesi.
+4. **Ringkasan sebelum Simpan** — SESI: "Total Rp100.000"; KILOAN:
+   "Dibayar per kg setelah ditimbang (Rp35.000/kg)". Angka final tetap dari server.
+5. **Kiloan** — tanpa pilih sesi; "Jam kedatangan (opsional)" di antara 08.00–23.00.
+
 ## Cara Uji Manual Jam Operasional & Kuota (Hari 28)
 
 1. **Form kolam admin**
@@ -167,9 +184,9 @@ Lihat `gradle/libs.versions.toml`:
 
 Data demo setelah `npm run seed` di backend:
 ```
-KF001 Galatama Lele      SESI   Rp50000/jam  3 jam/sesi
-      Sesi 1 14:00-17:00 · Sesi 2 20:00-23:00 (kuota 20)
-KF003 Ikan Mas Kiloan    KILOAN Rp35000/kg   jam 08:00-23:00
+KF001 Galatama Lele      SESI   Rp100.000 / sesi  (3 jam per sesi)
+      Sesi 1 14.00-17.00 · Sesi 2 20.00-23.00 (kuota 20)
+KF003 Ikan Mas Kiloan    KILOAN Rp35.000 / kg    buka 08.00-23.00
 ```
 
 1. **Admin mengatur jadwal sesi**
@@ -182,7 +199,8 @@ KF003 Ikan Mas Kiloan    KILOAN Rp35000/kg   jam 08:00-23:00
    - Login customer → Booking Kolam → "Booking Baru" → pilih "Kolam Galatama Lele".
    - Muncul pilihan **Sesi mancing (jam ditentukan admin)**: "Sesi 1 · 14:00-17:00".
    - Pilih Sesi 1 → teks berubah "Jam booking mengikuti sesi: 14:00 - 17:00" dan tidak ada isian jam manual.
-   - Pilih tanggal → Simpan → booking dibuat dengan jam 14:00–17:00 dan total dari server (Rp50000 × 3 jam = 150000).
+   - Pilih tanggal → Simpan → booking dibuat dengan jam 14:00–17:00 dan total dari server
+     **Rp100.000 per sesi** (tidak dikali durasi).
    - Booking kedua di sesi + tanggal yang sama → ditolak "Kamu sudah punya booking di sesi ini…".
 3. **Kolam kiloan (buka terus)**
    - Pilih "Kolam Ikan Mas Kiloan" → muncul keterangan "Buka terus · Rp35000/kg" dan hanya isian **Jam datang**.
