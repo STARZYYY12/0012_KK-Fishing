@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -88,9 +90,11 @@ fun KolamScreen(
                                     "${k.nama} (${k.kode ?: "-"})",
                                     style = MaterialTheme.typography.titleMedium
                                 )
-                                Text("Jenis: ${k.jenisIkan ?: "-"} · Kapasitas: ${k.kapasitas}")
+                                Text("Jenis pemancingan: ${k.jenisIkan ?: "-"}")
+                                Text("Jumlah lapak: ${k.kapasitas} lapak")
                                 Text(
-                                    if (k.harga > 0) "Tarif: Rp ${k.harga}/jam" else "Tarif BELUM diset (customer tidak bisa booking)",
+                                    if (k.harga > 0) "Tarif: Rp ${k.harga}/jam · ${k.durasiJam} jam per sesi"
+                                    else "Tarif BELUM diset (customer tidak bisa booking)",
                                     color = if (k.harga > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error
                                 )
                                 Text("Status: ${k.status}")
@@ -117,13 +121,14 @@ fun KolamScreen(
         var jenisIkan by remember { mutableStateOf(awal?.jenisIkan ?: "") }
         var kapasitas by remember { mutableStateOf((awal?.kapasitas ?: 0).toString()) }
         var harga by remember { mutableStateOf(awal?.harga?.takeIf { it > 0 }?.toInt()?.toString() ?: "") }
+        var durasiJam by remember { mutableStateOf((awal?.durasiJam ?: 1).toString()) }
         var status by remember { mutableStateOf(awal?.status ?: "TERSEDIA") }
 
         AlertDialog(
             onDismissRequest = { showForm = false },
-            title = { Text(if (awal == null) "Tambah Kolam" else "Ubah Kolam") },
+            title = { Text(if (awal == null) "Tambah Kolam" else "Ubah Detail Kolam") },
             text = {
-                Column {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     OutlinedTextField(
                         value = nama, onValueChange = { nama = it },
                         label = { Text("Nama kolam") }, singleLine = true
@@ -134,15 +139,28 @@ fun KolamScreen(
                         label = { Text("Kode (mis. KF001)") }, singleLine = true
                     )
                     Spacer(modifier = Modifier.height(8.dp))
+
+                    // Jenis pemancingan: pilih cepat atau tulis sendiri.
+                    Text("Jenis pemancingan", style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("Nila", "Lele", "Mas", "Patin").forEach { j ->
+                            FilterChip(
+                                selected = jenisIkan.equals(j, ignoreCase = true),
+                                onClick = { jenisIkan = j },
+                                label = { Text(j) }
+                            )
+                        }
+                    }
                     OutlinedTextField(
                         value = jenisIkan, onValueChange = { jenisIkan = it },
-                        label = { Text("Jenis ikan") }, singleLine = true
+                        label = { Text("Jenis pemancingan (bisa diketik)") }, singleLine = true
                     )
                     Spacer(modifier = Modifier.height(8.dp))
+
                     OutlinedTextField(
                         value = kapasitas,
                         onValueChange = { kapasitas = it.filter { c -> c.isDigit() } },
-                        label = { Text("Kapasitas") },
+                        label = { Text("Jumlah lapak") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
@@ -150,11 +168,33 @@ fun KolamScreen(
                     OutlinedTextField(
                         value = harga,
                         onValueChange = { harga = it.filter { c -> c.isDigit() } },
-                        label = { Text("Tarif per jam (Rp)") },
+                        label = { Text("Harga sewa per jam (Rp)") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
+
+                    // Berapa jam satu sesi sewa.
+                    Text("Durasi per sesi (jam)", style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(1, 2, 3, 4).forEach { d ->
+                            FilterChip(
+                                selected = durasiJam == d.toString(),
+                                onClick = { durasiJam = d.toString() },
+                                label = { Text("$d jam") }
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = durasiJam,
+                        onValueChange = { durasiJam = it.filter { c -> c.isDigit() } },
+                        label = { Text("Durasi (1-24 jam)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text("Status kolam", style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("TERSEDIA", "PENGGUNAAN", "TERPAKAI").forEach { s ->
                             FilterChip(
@@ -166,7 +206,8 @@ fun KolamScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Tarif wajib diisi (> 0). Server menolak booking bila tarif kolam 0.",
+                        "Harga wajib > 0 (server menolak booking bila tarif 0). " +
+                            "Durasi dipakai untuk mengisi jam selesai otomatis saat customer booking.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -181,6 +222,7 @@ fun KolamScreen(
                         jenisIkan = jenisIkan.trim().ifBlank { null },
                         kapasitas = kapasitas.toIntOrNull() ?: 0,
                         harga = harga.toDoubleOrNull() ?: 0.0,
+                        durasiJam = durasiJam.toIntOrNull() ?: 1,
                         status = status
                     )
                 }) { Text("Simpan") }

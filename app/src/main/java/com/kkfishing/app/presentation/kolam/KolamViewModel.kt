@@ -46,24 +46,33 @@ class KolamViewModel(
         jenisIkan: String?,
         kapasitas: Int,
         harga: Double,
+        durasiJam: Int,
         status: String?
     ) {
         if (nama.isBlank()) {
             _pesan.value = "Nama kolam wajib diisi"
             return
         }
+        if (kapasitas < 0) {
+            _pesan.value = "Jumlah lapak tidak boleh negatif"
+            return
+        }
         if (harga <= 0) {
             _pesan.value = "Tarif per jam wajib lebih dari 0 supaya customer bisa booking"
+            return
+        }
+        if (durasiJam !in 1..24) {
+            _pesan.value = "Durasi per sesi harus 1-24 jam"
             return
         }
         viewModelScope.launch {
             try {
                 if (id == null) {
-                    repository.createKolam(nama, kode, jenisIkan, kapasitas, harga, status)
-                    _pesan.value = "Kolam ditambahkan (tarif Rp $harga/jam)"
+                    repository.createKolam(nama, kode, jenisIkan, kapasitas, harga, durasiJam, status)
+                    _pesan.value = "Kolam ditambahkan (Rp $harga/jam, $durasiJam jam/sesi)"
                 } else {
-                    repository.updateKolam(id, nama, kode, jenisIkan, kapasitas, harga, status)
-                    _pesan.value = "Kolam diperbarui"
+                    repository.updateKolam(id, nama, kode, jenisIkan, kapasitas, harga, durasiJam, status)
+                    _pesan.value = "Detail kolam diperbarui"
                 }
                 muat()
             } catch (e: Exception) {
