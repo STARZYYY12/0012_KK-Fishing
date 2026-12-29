@@ -196,7 +196,6 @@ fun HomeScreen(
                     onKolamClick = onKolamClick,
                     onProdukClick = onProdukClick,
                     onStafClick = onStafClick,
-                    onBookingKelolaClick = onBookingKelolaClick,
                     onTransaksiClick = onTransaksiClick,
                     onCanteenClick = onCanteenClick,
                     onOrdersClick = onOrdersClick,

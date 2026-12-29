@@ -229,7 +229,7 @@ fun DashboardScreen(
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text("${t.kode ?: "TRX-${t.id}"} · ${t.target}", style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                "${t.metodeBayar} · ${rupiah(t.totalBayar)} · ${t.dibayarPada ?: "-"}",
+                                "${t.metodeBayar ?: "-"} · ${rupiah(t.totalBayar)} · ${t.dibayarPada ?: "-"}",
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
