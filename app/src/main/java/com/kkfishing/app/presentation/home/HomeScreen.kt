@@ -7,10 +7,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -53,7 +58,23 @@ fun HomeScreen(
     val isKasir = role == "KASIR"
     val isAdmin = role == "ADMIN"
 
-    Scaffold(topBar = { TopAppBar(title = { Text("KK Fishing") }) }) { padding ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("KK Fishing") },
+                actions = {
+                    // Ikon profil di ujung kanan atas: satu-satunya jalan ke layar Profil.
+                    IconButton(onClick = onProfilClick) {
+                        Icon(
+                            imageVector = Icons.Filled.AccountCircle,
+                            contentDescription = "Profil saya",
+                            modifier = Modifier.size(30.dp)
+                        )
+                    }
+                }
+            )
+        }
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -90,8 +111,7 @@ fun HomeScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            Menu("Profil Saya", onProfilClick)
-            Spacer(modifier = Modifier.height(8.dp))
+            // Profil tidak lagi berupa menu: akses lewat ikon profil di kanan atas.
             OutlinedButton(onClick = { viewModel.logout() }, modifier = Modifier.fillMaxWidth()) {
                 Text("Logout")
             }
