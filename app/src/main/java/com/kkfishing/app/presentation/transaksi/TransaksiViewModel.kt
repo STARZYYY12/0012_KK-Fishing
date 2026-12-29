@@ -60,11 +60,17 @@ class TransaksiViewModel(
         muat()
     }
 
-    fun catat(pesananId: Int?, bookingId: Int?, metodeBayar: String) {
+    // beratKg hanya dipakai untuk booking kolam KILOAN (total = berat x harga per kg, dihitung server).
+    fun catat(pesananId: Int?, bookingId: Int?, metodeBayar: String, beratKg: Double? = null) {
+        if (beratKg != null && (!beratKg.isFinite() || beratKg <= 0)) {
+            _pesan.value = "Berat harus lebih besar dari 0"
+            return
+        }
         viewModelScope.launch {
             try {
-                val trx = repository.createTransaksi(pesananId, bookingId, metodeBayar)
-                _pesan.value = "Transaksi ${trx.kode ?: trx.id} tercatat (${com.kkfishing.app.ui.Rupiah.format(trx.totalBayar)})"
+                val trx = repository.createTransaksi(pesananId, bookingId, metodeBayar, beratKg)
+                val berat = trx.beratKg?.let { " · berat ${it} kg" } ?: ""
+                _pesan.value = "Transaksi ${trx.kode ?: trx.id} tercatat (${com.kkfishing.app.ui.Rupiah.format(trx.totalBayar)}$berat)"
                 muat()
             } catch (e: Exception) {
                 _pesan.value = e.pesanRamah()

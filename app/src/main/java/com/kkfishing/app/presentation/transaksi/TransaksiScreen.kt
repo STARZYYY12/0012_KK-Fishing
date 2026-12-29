@@ -193,7 +193,8 @@ fun TransaksiScreen(
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text("Metode: ${t.metodeBayar} · Status: ${t.status}")
-                                Text("Total: ${Rupiah.format(t.totalBayar)}")
+                                Text("Total: ${Rupiah.format(t.totalBayar)}" +
+                                    if (t.beratKg != null) " · berat ${t.beratKg} kg" else "")
                                 Text("Dibayar pada: ${t.dibayarPada ?: "-"}")
 
                                 // Bukti bayar (hanya relevan untuk TRANSFER)
@@ -236,6 +237,7 @@ fun TransaksiScreen(
         var tipe by remember { mutableStateOf("PESANAN") }
         var idTarget by remember { mutableStateOf("") }
         var metode by remember { mutableStateOf("TUNAI") }
+        var berat by remember { mutableStateOf("") }
 
         AlertDialog(
             onDismissRequest = { showDialog = false },
@@ -276,8 +278,19 @@ fun TransaksiScreen(
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
+                    // Berat hanya untuk booking kolam kiloan; server menghitung total = berat x harga/kg.
+                    OutlinedTextField(
+                        value = berat,
+                        onValueChange = { input -> berat = input.filter { it.isDigit() || it == '.' || it == ',' } },
+                        label = { Text("Berat (kg) — khusus booking kolam kiloan") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        isError = berat.isNotBlank() && (berat.replace(',', '.').toDoubleOrNull() ?: 0.0) <= 0.0
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Total dihitung otomatis server dari pesanan/booking.",
+                        "Total dihitung otomatis server dari pesanan/booking. " +
+                            "Untuk kolam kiloan, total = berat x harga per kg.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -292,7 +305,8 @@ fun TransaksiScreen(
                             viewModel.catat(
                                 if (tipe == "PESANAN") id else null,
                                 if (tipe == "BOOKING") id else null,
-                                metode
+                                metode,
+                                berat.replace(',', '.').toDoubleOrNull()
                             )
                         }
                     }

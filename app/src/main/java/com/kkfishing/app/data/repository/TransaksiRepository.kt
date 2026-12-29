@@ -38,12 +38,13 @@ class TransaksiRepository(private val api: TransaksiApi) {
         return response.body()?.data ?: emptyList()
     }
 
-    suspend fun createTransaksi(pesananId: Int?, bookingId: Int?, metodeBayar: String): Transaksi {
+    suspend fun createTransaksi(pesananId: Int?, bookingId: Int?, metodeBayar: String, beratKg: Double? = null): Transaksi {
         val response = api.createTransaksi(
             CreateTransaksiRequest(
                 pesananId = pesananId,
                 bookingId = bookingId,
-                metodeBayar = metodeBayar
+                metodeBayar = metodeBayar,
+                beratKg = beratKg
             )
         )
         if (!response.isSuccessful) throw IllegalStateException(pesanGagal(response))

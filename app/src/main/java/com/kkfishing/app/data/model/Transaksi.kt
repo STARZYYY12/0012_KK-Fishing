@@ -10,6 +10,8 @@ data class Transaksi(
     val metodeBayar: String,
     val status: String,
     val totalBayar: Double,
+    // Berat timbangan (kg) untuk transaksi booking kolam KILOAN; null untuk SESI/pesanan.
+    val beratKg: Double? = null,
     val buktiBayar: String? = null,
     val dibayarPada: String? = null,
     val adminId: Int? = null

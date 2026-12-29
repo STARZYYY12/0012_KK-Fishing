@@ -17,7 +17,9 @@ import retrofit2.http.Query
 data class CreateTransaksiRequest(
     val pesananId: Int? = null,
     val bookingId: Int? = null,
-    val metodeBayar: String
+    val metodeBayar: String,
+    // Hanya untuk booking kolam KILOAN: server menghitung total = beratKg x harga per kg.
+    val beratKg: Double? = null
 )
 
 data class UpdateTransaksiStatusRequest(val status: String)
