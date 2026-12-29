@@ -36,6 +36,8 @@ fun HomeScreen(
     onCashierClick: () -> Unit,
     onTransaksiClick: () -> Unit,
     onDashboardClick: () -> Unit,
+    onProdukClick: () -> Unit,
+    onProfilClick: () -> Unit,
     onLogoutSelesai: () -> Unit,
     viewModel: HomeViewModel = viewModel()
 ) {
@@ -84,9 +86,12 @@ fun HomeScreen(
                 Menu("Daftar Pesanan", onOrdersClick)
                 Menu("Pesanan Masuk (Kasir)", onCashierClick)
                 Menu("Transaksi", onTransaksiClick)
+                Menu("Kelola Produk", onProdukClick)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
+            Menu("Profil Saya", onProfilClick)
+            Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = { viewModel.logout() }, modifier = Modifier.fillMaxWidth()) {
                 Text("Logout")
             }

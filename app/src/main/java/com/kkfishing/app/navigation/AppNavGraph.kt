@@ -24,6 +24,8 @@ import com.kkfishing.app.presentation.home.HomeScreen
 import com.kkfishing.app.presentation.keranjang.KeranjangScreen
 import com.kkfishing.app.presentation.kolam.KolamScreen
 import com.kkfishing.app.presentation.order.OrderScreen
+import com.kkfishing.app.presentation.produk.ProdukScreen
+import com.kkfishing.app.presentation.profil.ProfilScreen
 import com.kkfishing.app.presentation.staf.StafScreen
 import com.kkfishing.app.presentation.transaksi.TransaksiScreen
 
@@ -103,6 +105,8 @@ fun AppNavGraph(
                 onCashierClick = { navController.navigate(Screen.Cashier.route) },
                 onTransaksiClick = { navController.navigate(Screen.Transaksi.route) },
                 onDashboardClick = { navController.navigate(Screen.Dashboard.route) },
+                onProdukClick = { navController.navigate(Screen.Produk.route) },
+                onProfilClick = { navController.navigate(Screen.Profil.route) },
                 onLogoutSelesai = {
                     navController.navigate(Screen.Login.route) {
                         popUpTo(Screen.Home.route) { inclusive = true }
@@ -155,6 +159,22 @@ fun AppNavGraph(
 
         composable(Screen.Dashboard.route) {
             DashboardScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(Screen.Produk.route) {
+            ProdukScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(Screen.Profil.route) {
+            ProfilScreen(
+                onBack = { navController.popBackStack() },
+                onLogout = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
     }
 }
