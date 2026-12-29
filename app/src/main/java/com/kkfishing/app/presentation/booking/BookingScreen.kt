@@ -20,6 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kkfishing.app.data.local.Session
 import com.kkfishing.app.ui.UiState
 import com.kkfishing.app.ui.components.AutoHapusPesan
 import com.kkfishing.app.ui.components.JamField
@@ -55,6 +57,8 @@ fun BookingScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pesan by viewModel.pesan.collectAsStateWithLifecycle()
     val daftarKolam by viewModel.kolam.collectAsStateWithLifecycle()
+    val kataKunci by viewModel.kataKunci.collectAsStateWithLifecycle()
+    val admin = Session.currentUser?.role == "ADMIN"
     AutoHapusPesan(pesan, viewModel::bersihkanPesan)
 
     var showForm by remember { mutableStateOf(false) }
@@ -92,7 +96,23 @@ fun BookingScreen(
         ) {
             PesanBar(pesan)
 
-            WhenState(state, onRetry = viewModel::muat, pesanKosong = "Belum ada booking") { ui ->
+            // Pencarian booking: kode booking, nama kolam, dan (admin) nama customer.
+            OutlinedTextField(
+                value = kataKunci,
+                onValueChange = { kataKunci = it; viewModel.cari(it) },
+                label = {
+                    Text(
+                        if (admin) "Cari kode booking / nama kolam / nama customer"
+                        else "Cari kode booking / nama kolam"
+                    )
+                },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+            )
+
+            WhenState(state, onRetry = viewModel::muat, pesanKosong = "Tidak ada booking yang cocok") { ui ->
                 if (ui.admin) {
                     Text(
                         "Sebagai ADMIN: setujui booking (PENDING -> DISETUJUI) atau ubah statusnya.",
@@ -113,7 +133,9 @@ fun BookingScreen(
                                     "Booking ${b.kode ?: b.id}",
                                     style = MaterialTheme.typography.titleMedium
                                 )
-                                Text("Kolam #${b.kolamId} · ${b.tanggal} · ${b.jamMulai ?: "-"}–${b.jamSelesai ?: "-"}")
+                                Text("Kolam: ${b.kolamNama ?: "#${b.kolamId}"}" +
+                                    if (ui.admin && b.customerNama != null) " · Customer: ${b.customerNama}" else "")
+                                Text("${b.tanggal} · ${b.jamMulai ?: "-"}–${b.jamSelesai ?: "-"}")
                                 Text("Total: ${Rupiah.format(b.totalHarga)}")
                                 Text("Status: ${b.status}")
 

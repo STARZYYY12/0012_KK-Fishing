@@ -7,6 +7,7 @@ import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 // totalHarga TIDAK dikirim: server yang menghitung.
 // - kolam SESI dengan jadwal  -> kirim sesiId saja (jam diambil dari sesi)
@@ -24,7 +25,11 @@ data class UpdateBookingStatusRequest(val status: String)
 
 interface BookingApi {
     @GET("api/bookings")
-    suspend fun getBookings(): Response<ResponseData<List<Booking>>>
+    suspend fun getBookings(
+        @Query("search") search: String? = null,
+        @Query("status") status: String? = null,
+        @Query("tanggal") tanggal: String? = null
+    ): Response<ResponseData<List<Booking>>>
 
     @POST("api/bookings")
     suspend fun createBooking(@Body body: CreateBookingRequest): Response<ResponseData<Booking>>

@@ -44,6 +44,10 @@ class BookingViewModel(
     private val _ketersediaan = MutableStateFlow<Ketersediaan?>(null)
     val ketersediaan: StateFlow<Ketersediaan?> = _ketersediaan.asStateFlow()
 
+    // Kata kunci pencarian daftar booking (kode / nama kolam / nama customer untuk admin).
+    private val _kataKunci = MutableStateFlow("")
+    val kataKunci: StateFlow<String> = _kataKunci.asStateFlow()
+
     private val polajam = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
 
     init {
@@ -56,7 +60,9 @@ class BookingViewModel(
             try {
                 val daftarKolam = runCatching { kolamRepository.getKolam() }.getOrDefault(emptyList())
                 _kolam.value = daftarKolam
-                val bookings = bookingRepository.getBookings()
+                val bookings = bookingRepository.getBookings(
+                    search = _kataKunci.value.trim().ifBlank { null }
+                )
                 val admin = Session.currentUser?.role == "ADMIN"
                 _state.value = if (bookings.isEmpty()) {
                     UiState.Empty
@@ -67,6 +73,12 @@ class BookingViewModel(
                 _state.value = UiState.Error(e.pesanRamah())
             }
         }
+    }
+
+    // Pencarian daftar booking (kode booking / nama kolam / nama customer untuk admin).
+    fun cari(kata: String) {
+        _kataKunci.value = kata
+        muat()
     }
 
     // Muat ketersediaan kolam untuk tanggal terpilih (dipakai form booking).

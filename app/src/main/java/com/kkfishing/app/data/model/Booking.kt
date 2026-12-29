@@ -12,5 +12,9 @@ data class Booking(
     val jamMulai: String? = null,
     val jamSelesai: String? = null,
     val status: String,
-    val totalHarga: Double = 0.0
+    val totalHarga: Double = 0.0,
+    // Diisi server pada daftar booking supaya layar tidak perlu request tambahan.
+    val kolamNama: String? = null,
+    val kolamSistem: String? = null,
+    val customerNama: String? = null
 )

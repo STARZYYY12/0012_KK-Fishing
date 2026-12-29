@@ -9,7 +9,11 @@ import com.kkfishing.app.data.remote.ambilList
 
 class BookingRepository(private val api: BookingApi) {
 
-    suspend fun getBookings(): List<Booking> = api.getBookings().ambilList()
+    suspend fun getBookings(
+        search: String? = null,
+        status: String? = null,
+        tanggal: String? = null
+    ): List<Booking> = api.getBookings(search, status, tanggal).ambilList()
 
     // kolam SESI berjadwal: cukup sesiId. kolam SESI lama: jamMulai+jamSelesai.
     // kolam KILOAN: jamMulai saja (jam selesai diisi server, total sewa 0).
