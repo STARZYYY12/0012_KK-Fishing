@@ -18,7 +18,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kkfishing.app.data.model.LaporanPendapatan
 import com.kkfishing.app.ui.components.AutoHapusPesan
 import com.kkfishing.app.ui.components.PesanBar
+import com.kkfishing.app.ui.components.TanggalField
 import com.kkfishing.app.ui.components.WhenState
 
 // Fase 3: Dashboard & laporan pendapatan (ADMIN).
@@ -125,19 +125,17 @@ fun DashboardScreen(
                 // ===== Filter laporan =====
                 Text("Laporan pendapatan", style = MaterialTheme.typography.titleMedium)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        value = dari,
-                        onValueChange = { dari = it },
-                        label = { Text("Dari") },
-                        singleLine = true,
+                    TanggalField(
+                        label = "Dari",
+                        tanggal = dari,
+                        onTanggal = { dari = it },
                         modifier = Modifier.weight(1f)
                     )
-                    Spacer(Modifier.width(8.dp))
-                    OutlinedTextField(
-                        value = sampai,
-                        onValueChange = { sampai = it },
-                        label = { Text("Sampai") },
-                        singleLine = true,
+                    Spacer(modifier = Modifier.width(8.dp))
+                    TanggalField(
+                        label = "Sampai",
+                        tanggal = sampai,
+                        onTanggal = { sampai = it },
                         modifier = Modifier.weight(1f)
                     )
                 }

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -19,7 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,13 +29,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kkfishing.app.ui.UiState
 import com.kkfishing.app.ui.components.AutoHapusPesan
+import com.kkfishing.app.ui.components.JamField
 import com.kkfishing.app.ui.components.PesanBar
+import com.kkfishing.app.ui.components.TanggalField
+import com.kkfishing.app.ui.components.TanggalUtil
 import com.kkfishing.app.ui.components.WhenState
 
 // Booking kolam: customer membuat booking, admin menyetujui / mengubah status / membatalkan.
@@ -65,7 +65,14 @@ fun BookingScreen(
                 title = { Text("Booking Kolam") },
                 navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
                 actions = {
-                    TextButton(onClick = { showForm = true }) { Text("Booking Baru") }
+                    TextButton(onClick = {
+                        // Tanggal default hari ini, jam default 08:00-10:00 supaya
+                        // form tinggal diubah lewat pemilih (tidak perlu ketik manual).
+                        if (tanggal.isBlank()) tanggal = TanggalUtil.hariIni()
+                        if (jamMulai.isBlank()) jamMulai = "08:00"
+                        if (jamSelesai.isBlank()) jamSelesai = "10:00"
+                        showForm = true
+                    }) { Text("Booking Baru") }
                     TextButton(onClick = { viewModel.muat() }) { Text("Refresh") }
                 }
             )
@@ -140,7 +147,7 @@ fun BookingScreen(
             text = {
                 Column {
                     Text(
-                        "Pilih kolam bertarif, lalu isi tanggal (YYYY-MM-DD) dan jam HH:MM. " +
+                        "Pilih kolam bertarif, lalu pilih tanggal dan jam lewat pemilih di bawah. " +
                             "Total dihitung otomatis oleh server.",
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -159,28 +166,29 @@ fun BookingScreen(
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = tanggal,
-                        onValueChange = { tanggal = it },
-                        label = { Text("Tanggal (YYYY-MM-DD)") },
-                        singleLine = true
+                    TanggalField(
+                        label = "Tanggal",
+                        tanggal = tanggal,
+                        onTanggal = { tanggal = it },
+                        modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = jamMulai,
-                        onValueChange = { jamMulai = it },
-                        label = { Text("Jam mulai (HH:MM)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = jamSelesai,
-                        onValueChange = { jamSelesai = it },
-                        label = { Text("Jam selesai (HH:MM)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        JamField(
+                            label = "Jam mulai",
+                            jam = jamMulai,
+                            onJam = { jamMulai = it },
+                            jamAwal = 8 to 0,
+                            modifier = Modifier.weight(1f)
+                        )
+                        JamField(
+                            label = "Jam selesai",
+                            jam = jamSelesai,
+                            onJam = { jamSelesai = it },
+                            jamAwal = 10 to 0,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             },
             confirmButton = {

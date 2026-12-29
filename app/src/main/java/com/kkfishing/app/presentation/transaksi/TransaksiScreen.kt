@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kkfishing.app.ui.components.AutoHapusPesan
 import com.kkfishing.app.ui.components.PesanBar
+import com.kkfishing.app.ui.components.TanggalField
 import com.kkfishing.app.ui.components.WhenState
 
 // Transaksi (khusus ADMIN): catat pembayaran pesanan/booking, filter, tandai LUNAS.
@@ -144,19 +145,17 @@ fun TransaksiScreen(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = dariFilter,
-                    onValueChange = { dariFilter = it },
-                    label = { Text("Dari (YYYY-MM-DD)") },
-                    singleLine = true,
+                TanggalField(
+                    label = "Dari",
+                    tanggal = dariFilter,
+                    onTanggal = { dariFilter = it },
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                OutlinedTextField(
-                    value = sampaiFilter,
-                    onValueChange = { sampaiFilter = it },
-                    label = { Text("Sampai") },
-                    singleLine = true,
+                TanggalField(
+                    label = "Sampai",
+                    tanggal = sampaiFilter,
+                    onTanggal = { sampaiFilter = it },
                     modifier = Modifier.weight(1f)
                 )
             }
