@@ -51,8 +51,8 @@ class TransaksiRepository(private val api: TransaksiApi) {
         return response.body()?.data ?: throw IllegalStateException("Respons server kosong")
     }
 
-    suspend fun updateStatus(id: Int, status: String): Transaksi {
-        val response = api.updateStatus(id, UpdateTransaksiStatusRequest(status))
+    suspend fun updateStatus(id: Int, status: String, metodeBayar: String? = null): Transaksi {
+        val response = api.updateStatus(id, UpdateTransaksiStatusRequest(status, metodeBayar))
         if (!response.isSuccessful) throw IllegalStateException(pesanGagal(response))
         return response.body()?.data ?: throw IllegalStateException("Respons server kosong")
     }

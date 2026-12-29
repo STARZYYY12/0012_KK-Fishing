@@ -21,7 +21,13 @@ data class CreateBookingRequest(
     val jamSelesai: String? = null
 )
 
-data class UpdateBookingStatusRequest(val status: String)
+// metodeBayar: TUNAI/TRANSFER saat kasir menerima uang; null = bayar nanti.
+// beratKg: wajib saat menyelesaikan booking kolam KILOAN (total = berat x harga/kg, dihitung server).
+data class UpdateBookingStatusRequest(
+    val status: String,
+    val metodeBayar: String? = null,
+    val beratKg: Double? = null
+)
 
 interface BookingApi {
     @GET("api/bookings")

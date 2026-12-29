@@ -22,7 +22,11 @@ data class CreateTransaksiRequest(
     val beratKg: Double? = null
 )
 
-data class UpdateTransaksiStatusRequest(val status: String)
+data class UpdateTransaksiStatusRequest(
+    val status: String,
+    // Wajib diisi saat menandai LUNAS: TUNAI atau TRANSFER.
+    val metodeBayar: String? = null
+)
 
 interface TransaksiApi {
     @GET("api/transaksi")

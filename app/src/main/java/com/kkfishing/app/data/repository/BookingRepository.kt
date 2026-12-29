@@ -26,8 +26,13 @@ class BookingRepository(private val api: BookingApi) {
     ): Booking =
         api.createBooking(CreateBookingRequest(kolamId, tanggal, sesiId, jamMulai, jamSelesai)).ambilData()
 
-    suspend fun updateStatus(id: Int, status: String): Booking =
-        api.updateStatus(id, UpdateBookingStatusRequest(status)).ambilData()
+    suspend fun updateStatus(
+        id: Int,
+        status: String,
+        metodeBayar: String? = null,
+        beratKg: Double? = null
+    ): Booking =
+        api.updateStatus(id, UpdateBookingStatusRequest(status, metodeBayar, beratKg)).ambilData()
 
     suspend fun cancel(id: Int): Booking = api.cancel(id).ambilData()
 }
