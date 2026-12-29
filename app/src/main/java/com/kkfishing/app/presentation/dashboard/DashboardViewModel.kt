@@ -68,6 +68,17 @@ class DashboardViewModel(
         }
     }
 
+    // Tombol cepat dashboard: 7 atau 30 hari terakhir (untuk grafik batang).
+    fun muatHari(hari: Int) {
+        val zona = TimeZone.getTimeZone("Asia/Jakarta")
+        val kalender = Calendar.getInstance(zona)
+        val akhir = formatTanggal(kalender)
+        kalender.add(Calendar.DAY_OF_MONTH, -(hari - 1))
+        val awal = formatTanggal(kalender)
+        filter = DashboardFilter(awal, akhir, grup = "hari", metodeBayar = null)
+        muat()
+    }
+
     fun terapkanFilter(dari: String, sampai: String, grup: String, metodeBayar: String?) {
         if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(dari) || !Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(sampai)) {
             _pesan.value = "Tanggal harus format YYYY-MM-DD"
@@ -86,18 +97,21 @@ class DashboardViewModel(
     }
 
     companion object {
-        // Default: awal bulan berjalan s/d hari ini (zona Asia/Jakarta).
-        fun defaultFilter(): DashboardFilter {
-            val zona = TimeZone.getTimeZone("Asia/Jakarta")
-            val kalender = Calendar.getInstance(zona)
+        private fun dua(n: Int): String = if (n < 10) "0$n" else "$n"
+
+        private fun formatTanggal(kalender: Calendar): String {
             val tahun = kalender.get(Calendar.YEAR)
             val bulan = kalender.get(Calendar.MONTH) + 1
             val hari = kalender.get(Calendar.DAY_OF_MONTH)
-            val dua = { n: Int -> if (n < 10) "0$n" else "$n" }
-            return DashboardFilter(
-                dari = "$tahun-${dua(bulan)}-01",
-                sampai = "$tahun-${dua(bulan)}-${dua(hari)}"
-            )
+            return "$tahun-${dua(bulan)}-${dua(hari)}"
+        }
+
+        // Default dashboard: 7 hari terakhir (server juga memakai default 7 hari, maks 90).
+        fun defaultFilter(): DashboardFilter {
+            val kalender = Calendar.getInstance(TimeZone.getTimeZone("Asia/Jakarta"))
+            val sampai = formatTanggal(kalender)
+            kalender.add(Calendar.DAY_OF_MONTH, -6)
+            return DashboardFilter(dari = formatTanggal(kalender), sampai = sampai, grup = "hari")
         }
     }
 }
