@@ -43,6 +43,7 @@ import com.kkfishing.app.ui.components.TanggalField
 import com.kkfishing.app.ui.components.TanggalUtil
 import com.kkfishing.app.ui.components.WhenState
 import com.kkfishing.app.ui.Rupiah
+import com.kkfishing.app.ui.WaktuTampil
 
 // Booking kolam: customer membuat booking, admin menyetujui / mengubah status / membatalkan.
 @OptIn(ExperimentalMaterial3Api::class)
@@ -199,7 +200,7 @@ fun BookingScreen(
                                         "KILOAN" -> buildString {
                                             append("${Rupiah.format(k.harga)} / kg")
                                             if (k.jamBuka != null && k.jamTutup != null) {
-                                                append(" · buka ${k.jamBuka.take(5)} sampai ${k.jamTutup.take(5)}")
+                                                append(" · buka ${WaktuTampil.jam(k.jamBuka)} sampai ${WaktuTampil.jam(k.jamTutup)}")
                                             }
                                             append(" · dibayar setelah ditimbang")
                                         }
@@ -233,7 +234,7 @@ fun BookingScreen(
                         Text(
                             "Kolam buka terus (kiloan)" +
                                 if (buka != null && tutup != null) {
-                                    " pada ${buka.take(5)}-${tutup.take(5)} WIB."
+                                    " pada ${WaktuTampil.jam(buka)} sampai ${WaktuTampil.jam(tutup)} WIB."
                                 } else ".",
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -286,7 +287,7 @@ fun BookingScreen(
                             )
 
                             else -> daftarSesiTersedia.forEach { s ->
-                                val judul = "${s.nama} (${s.jamMulai.take(5)} sampai ${s.jamSelesai.take(5)})" +
+                                val judul = "${s.nama} (${WaktuTampil.jam(s.jamMulai)} sampai ${WaktuTampil.jam(s.jamSelesai)})" +
                                     " · sisa ${s.sisaKuota ?: "-"}"
                                 Column {
                                     FilterChip(
@@ -316,7 +317,7 @@ fun BookingScreen(
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 if (sesiTerpilih == null) "Pilih salah satu sesi di atas."
-                                else "Jam booking mengikuti sesi: $jamMulai sampai $jamSelesai",
+                                else "Jam booking mengikuti sesi: ${WaktuTampil.jam(jamMulai)} sampai ${WaktuTampil.jam(jamSelesai)}",
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -339,7 +340,7 @@ fun BookingScreen(
                                         style = MaterialTheme.typography.titleSmall
                                     )
                                     Text(
-                                        "$jamMulai sampai $jamSelesai",
+                                        "${WaktuTampil.jam(jamMulai)} sampai ${WaktuTampil.jam(jamSelesai)}",
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                 } else {
