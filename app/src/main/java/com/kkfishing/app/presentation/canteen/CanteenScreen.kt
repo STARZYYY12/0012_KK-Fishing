@@ -4,22 +4,32 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,8 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.kkfishing.app.ui.components.AutoHapusPesan
-import com.kkfishing.app.ui.components.PesanBar
 import com.kkfishing.app.ui.components.WhenState
 
 // Canteen: daftar produk + tambah ke keranjang. Data lewat CanteenViewModel (MVVM).
@@ -43,16 +51,43 @@ fun CanteenScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pesan by viewModel.pesan.collectAsStateWithLifecycle()
-    AutoHapusPesan(pesan, viewModel::bersihkanPesan)
+    val jumlahKeranjang by viewModel.jumlahKeranjang.collectAsStateWithLifecycle()
+    val sedangMenambah by viewModel.sedangMenambah.collectAsStateWithLifecycle()
+
+    val snackbar = remember { SnackbarHostState() }
+
+    // Konfirmasi "berhasil ditambahkan ke keranjang" (atau pesan gagal) tampil
+    // sebagai snackbar di bagian bawah layar.
+    LaunchedEffect(pesan) {
+        val teks = pesan
+        if (teks != null) {
+            snackbar.showSnackbar(teks)
+            viewModel.bersihkanPesan()
+        }
+    }
 
     var selectedKategori by remember { mutableStateOf<Int?>(null) }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text("Canteen") },
                 navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
-                actions = { TextButton(onClick = onOpenKeranjang) { Text("Keranjang") } }
+                actions = {
+                    TextButton(onClick = {
+                        viewModel.muatKeranjang()
+                        onOpenKeranjang()
+                    }) {
+                        Icon(
+                            Icons.Filled.ShoppingCart,
+                            contentDescription = "Keranjang",
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(if (jumlahKeranjang > 0) "Keranjang ($jumlahKeranjang)" else "Keranjang")
+                    }
+                }
             )
         }
     ) { padding ->
@@ -61,8 +96,6 @@ fun CanteenScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            PesanBar(pesan)
-
             WhenState(state, onRetry = viewModel::muat, pesanKosong = "Belum ada produk kantin") { ui ->
                 val filter = if (selectedKategori == null) ui.produk
                 else ui.produk.filter { it.kategoriId == selectedKategori }
@@ -104,9 +137,18 @@ fun CanteenScreen(
                                     Text("Rp ${p.harga} · Stok: ${p.stok}")
                                 }
                                 Button(
-                                    onClick = { viewModel.tambahKeKeranjang(p.id) },
-                                    enabled = p.stok > 0
-                                ) { Text("+") }
+                                    onClick = { viewModel.tambahKeKeranjang(p) },
+                                    enabled = p.stok > 0 && sedangMenambah == null
+                                ) {
+                                    if (sedangMenambah == p.id) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(16.dp),
+                                            strokeWidth = 2.dp
+                                        )
+                                    } else {
+                                        Text(if (p.stok > 0) "+ Tambah" else "Habis")
+                                    }
+                                }
                             }
                         }
                     }

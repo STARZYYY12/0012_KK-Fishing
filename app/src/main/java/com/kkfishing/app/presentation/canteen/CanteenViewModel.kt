@@ -32,8 +32,17 @@ class CanteenViewModel(
     private val _pesan = MutableStateFlow<String?>(null)
     val pesan: StateFlow<String?> = _pesan.asStateFlow()
 
+    // Jumlah seluruh item di keranjang, dipakai untuk label tombol Keranjang.
+    private val _jumlahKeranjang = MutableStateFlow(0)
+    val jumlahKeranjang: StateFlow<Int> = _jumlahKeranjang.asStateFlow()
+
+    // Produk yang request-nya sedang berjalan (tombol menampilkan spinner).
+    private val _sedangMenambah = MutableStateFlow<Int?>(null)
+    val sedangMenambah: StateFlow<Int?> = _sedangMenambah.asStateFlow()
+
     init {
         muat()
+        muatKeranjang()
     }
 
     fun muat() {
@@ -49,13 +58,37 @@ class CanteenViewModel(
         }
     }
 
-    fun tambahKeKeranjang(produkKantinId: Int) {
+    fun muatKeranjang() {
+        viewModelScope.launch {
+            runCatching { keranjangRepository.getKeranjang() }
+                .onSuccess { daftar ->
+                    // GET /api/keranjang belum memfilter per user di backend
+                    // (celah lama, di luar cakupan hari ini), jadi disaring di sini.
+                    val userId = com.kkfishing.app.data.local.Session.currentUser?.id
+                    _jumlahKeranjang.value = daftar
+                        .filter { it.userId == userId }
+                        .sumOf { it.jumlah }
+                }
+        }
+    }
+
+    // Tambah 1 porsi ke keranjang; hasilnya dikonfirmasi lewat snackbar di layar.
+    fun tambahKeKeranjang(produk: ProdukKantin) {
+        if (_sedangMenambah.value != null) return
+        if (produk.stok <= 0) {
+            _pesan.value = "Stok ${produk.nama} habis"
+            return
+        }
+        _sedangMenambah.value = produk.id
         viewModelScope.launch {
             try {
-                keranjangRepository.addItem(produkKantinId, 1)
-                _pesan.value = "Ditambahkan ke keranjang"
+                keranjangRepository.addItem(produk.id, 1)
+                muatKeranjang()
+                _pesan.value = "${produk.nama} berhasil ditambahkan ke keranjang"
             } catch (e: Exception) {
                 _pesan.value = e.pesanRamah()
+            } finally {
+                _sedangMenambah.value = null
             }
         }
     }
