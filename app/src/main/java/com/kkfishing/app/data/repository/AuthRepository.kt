@@ -6,6 +6,7 @@ import com.kkfishing.app.data.model.User
 import com.kkfishing.app.data.remote.AuthApi
 import com.kkfishing.app.data.remote.AuthPayload
 import com.kkfishing.app.data.remote.LoginRequest
+import com.kkfishing.app.data.remote.LogoutRequest
 import com.kkfishing.app.data.remote.ProfileApi
 import com.kkfishing.app.data.remote.RefreshRequest
 import com.kkfishing.app.data.remote.RegisterRequest
@@ -74,6 +75,12 @@ class AuthRepository(
     }
 
     suspend fun logout() {
+        // REQ-AUTH-7: cabut refresh token di server dulu (wajib login/Bearer).
+        // Kalau jaringan gagal, logout tetap dilanjutkan supaya pengguna tidak tertahan.
+        runCatching {
+            val rt = tokenStore.refreshToken.first()
+            if (rt != null) authApi.logout(LogoutRequest(rt))
+        }
         tokenStore.clearTokens()
         Session.currentUser = null
     }
