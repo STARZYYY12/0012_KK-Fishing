@@ -64,7 +64,7 @@ class TransaksiViewModel(
         viewModelScope.launch {
             try {
                 val trx = repository.createTransaksi(pesananId, bookingId, metodeBayar)
-                _pesan.value = "Transaksi ${trx.kode ?: trx.id} tercatat (Rp ${trx.totalBayar})"
+                _pesan.value = "Transaksi ${trx.kode ?: trx.id} tercatat (${com.kkfishing.app.ui.Rupiah.format(trx.totalBayar)})"
                 muat()
             } catch (e: Exception) {
                 _pesan.value = e.pesanRamah()

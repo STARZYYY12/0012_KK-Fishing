@@ -40,6 +40,7 @@ import com.kkfishing.app.ui.components.AutoHapusPesan
 import com.kkfishing.app.ui.components.JamField
 import com.kkfishing.app.ui.components.PesanBar
 import com.kkfishing.app.ui.components.WhenState
+import com.kkfishing.app.ui.Rupiah
 
 // Kelola kolam + tarif per jam (ADMIN). Tarif wajib > 0 supaya customer bisa booking.
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,8 +101,8 @@ fun KolamScreen(
                                 )
                                 Text(
                                     if (k.harga > 0) {
-                                        if (k.sistem == "KILOAN") "Tarif: Rp ${k.harga}/kg"
-                                        else "Tarif: Rp ${k.harga}/jam · ${k.durasiJam} jam per sesi"
+                                        if (k.sistem == "KILOAN") "Tarif: ${Rupiah.format(k.harga)} / kg"
+                                        else "Tarif: ${Rupiah.format(k.harga)} / sesi · ${k.durasiJam} jam per sesi"
                                     } else {
                                         "Tarif BELUM diset (customer tidak bisa booking)"
                                     },

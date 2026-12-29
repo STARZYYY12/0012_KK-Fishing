@@ -37,6 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kkfishing.app.ui.components.AutoHapusPesan
 import com.kkfishing.app.ui.components.PesanBar
 import com.kkfishing.app.ui.components.WhenState
+import com.kkfishing.app.ui.Rupiah
 
 // Keranjang: ubah jumlah/hapus item lalu buat pesanan (butuh bookingId + kolamId).
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,7 +91,7 @@ fun KeranjangScreen(
                                     baris.produk?.nama ?: "Produk ${baris.item.produkKantinId}",
                                     style = MaterialTheme.typography.titleMedium
                                 )
-                                Text("Rp ${baris.produk?.harga ?: 0.0} x ${baris.item.jumlah} = Rp ${baris.subtotal}")
+                                Text("${Rupiah.format(baris.produk?.harga ?: 0.0)} x ${baris.item.jumlah} = ${Rupiah.format(baris.subtotal)}")
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedButton(onClick = {
@@ -107,7 +108,7 @@ fun KeranjangScreen(
                 }
 
                 Text(
-                    text = "Total: Rp ${ui.total}",
+                    text = "Total: ${Rupiah.format(ui.total)}",
                     modifier = Modifier.padding(12.dp),
                     style = MaterialTheme.typography.titleMedium
                 )

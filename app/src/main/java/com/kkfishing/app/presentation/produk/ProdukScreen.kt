@@ -49,6 +49,7 @@ import com.kkfishing.app.ui.UiState
 import com.kkfishing.app.ui.components.AutoHapusPesan
 import com.kkfishing.app.ui.components.PesanBar
 import com.kkfishing.app.ui.components.WhenState
+import com.kkfishing.app.ui.Rupiah
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -135,7 +136,7 @@ fun ProdukScreen(
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(p.nama, style = MaterialTheme.typography.titleMedium)
-                                    Text("Kode: ${p.kode ?: "-"} · Rp ${p.harga} · Stok ${p.stok}")
+                                    Text("Kode: ${p.kode ?: "-"} · ${Rupiah.format(p.harga)} · Stok ${p.stok}")
                                     Text("Kategori #${p.kategoriId} · ${if (p.isAktif) "Aktif" else "Nonaktif"}")
                                     Spacer(modifier = Modifier.height(6.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

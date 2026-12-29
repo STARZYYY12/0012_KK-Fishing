@@ -41,6 +41,7 @@ import com.kkfishing.app.ui.components.AutoHapusPesan
 import com.kkfishing.app.ui.components.JamField
 import com.kkfishing.app.ui.components.PesanBar
 import com.kkfishing.app.ui.components.WhenState
+import com.kkfishing.app.ui.Rupiah
 
 // ADMIN menentukan jam sesi mancing untuk satu kolam, mis.
 // Sesi 1 14:00-17:00 dan Sesi 2 20:00-23:00 (berlaku setiap hari).
@@ -89,8 +90,8 @@ fun SesiScreen(
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(kolam?.nama ?: "Kolam #$kolamId", style = MaterialTheme.typography.titleMedium)
-                            Text("Sistem: ${kolam?.sistem ?: "-"} · Rp ${kolam?.harga ?: 0} per " +
-                                if (kolam?.sistem == "KILOAN") "kg" else "jam")
+                            Text("Sistem: ${kolam?.sistem ?: "-"} · ${Rupiah.format(kolam?.harga ?: 0.0)} " +
+                                if (kolam?.sistem == "KILOAN") "/ kg" else "/ sesi")
                             if (kolam?.sistem == "KILOAN") {
                                 Text(
                                     "Kolam kiloan buka terus: sesi tidak dipakai untuk booking, " +

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kkfishing.app.ui.components.WhenState
+import com.kkfishing.app.ui.Rupiah
 
 // Daftar pesanan (tampilan saja). Ubah status/batal hanya di layar Kasir.
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,7 +97,7 @@ fun OrderScreen(
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text("Booking: ${pesanan.bookingId} · Kolam: ${pesanan.kolamId}")
-                                Text("Total: Rp ${pesanan.totalHarga}")
+                                Text("Total: ${Rupiah.format(pesanan.totalHarga)}")
                                 Text("Status: ${pesanan.status}")
                             }
                         }

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kkfishing.app.data.model.LaporanPendapatan
+import com.kkfishing.app.ui.Rupiah
 import com.kkfishing.app.ui.components.AutoHapusPesan
 import com.kkfishing.app.ui.components.PesanBar
 import com.kkfishing.app.ui.components.TanggalField
@@ -251,8 +252,4 @@ private fun GrafikBatang(laporan: LaporanPendapatan) {
     }
 }
 
-private fun rupiah(nilai: Double): String {
-    val bulat = nilai.toLong()
-    val teks = bulat.toString()
-    return "Rp " + teks.reversed().chunked(3).joinToString(".").reversed()
-}
+private fun rupiah(nilai: Double): String = Rupiah.format(nilai)

@@ -98,7 +98,7 @@ class KolamViewModel(
             try {
                 if (id == null) {
                     repository.createKolam(nama, kode, jenisIkan, kapasitas, harga, durasiJam, sistem, buka, tutup, status)
-                    _pesan.value = "Kolam ditambahkan ($sistem, Rp $harga, $durasiJam jam/sesi)"
+                    _pesan.value = "Kolam ditambahkan ($sistem, ${com.kkfishing.app.ui.Rupiah.format(harga)}, $durasiJam jam/sesi)"
                 } else {
                     repository.updateKolam(id, nama, kode, jenisIkan, kapasitas, harga, durasiJam, sistem, buka, tutup, status)
                     _pesan.value = "Detail kolam diperbarui"

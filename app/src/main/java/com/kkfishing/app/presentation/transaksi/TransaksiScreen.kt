@@ -52,6 +52,7 @@ import com.kkfishing.app.ui.components.AutoHapusPesan
 import com.kkfishing.app.ui.components.PesanBar
 import com.kkfishing.app.ui.components.TanggalField
 import com.kkfishing.app.ui.components.WhenState
+import com.kkfishing.app.ui.Rupiah
 
 // Transaksi (khusus ADMIN): catat pembayaran pesanan/booking, filter, tandai LUNAS.
 @OptIn(ExperimentalMaterial3Api::class)
@@ -192,7 +193,7 @@ fun TransaksiScreen(
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text("Metode: ${t.metodeBayar} · Status: ${t.status}")
-                                Text("Total: Rp ${t.totalBayar}")
+                                Text("Total: ${Rupiah.format(t.totalBayar)}")
                                 Text("Dibayar pada: ${t.dibayarPada ?: "-"}")
 
                                 // Bukti bayar (hanya relevan untuk TRANSFER)

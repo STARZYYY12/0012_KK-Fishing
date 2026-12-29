@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kkfishing.app.ui.components.WhenState
+import com.kkfishing.app.ui.Rupiah
 
 // Canteen: daftar produk + tambah ke keranjang. Data lewat CanteenViewModel (MVVM).
 @OptIn(ExperimentalMaterial3Api::class)
@@ -134,7 +135,7 @@ fun CanteenScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(p.nama, style = MaterialTheme.typography.titleMedium)
-                                    Text("Rp ${p.harga} · Stok: ${p.stok}")
+                                    Text("${Rupiah.format(p.harga)} · Stok: ${p.stok}")
                                 }
                                 Button(
                                     onClick = { viewModel.tambahKeKeranjang(p) },
