@@ -26,6 +26,24 @@ class AuthRepository(
     private val profileApi: ProfileApi,
     private val tokenStore: TokenStore
 ) {
+    private val gson = com.google.gson.Gson()
+
+    // Ambil pesan asli dari backend pada respons 4xx/5xx (body() null saat error).
+    private fun pesanGagal(response: Response<*>): String {
+        val mentah = runCatching { response.errorBody()?.string() }.getOrNull()
+        val json = runCatching { gson.fromJson(mentah, com.google.gson.JsonObject::class.java) }.getOrNull()
+        val pesan = json?.get("message")?.takeIf { !it.isJsonNull }?.asString
+        if (!pesan.isNullOrBlank()) return pesan
+        val errorPertama = json?.getAsJsonArray("errors")?.firstOrNull()
+            ?.takeIf { it.isJsonObject }?.asJsonObject?.get("msg")?.takeIf { !it.isJsonNull }?.asString
+        if (!errorPertama.isNullOrBlank()) return errorPertama
+        return when (response.code()) {
+            401 -> "Email atau password salah"
+            403 -> "Akun tidak aktif atau akses ditolak"
+            else -> "Permintaan gagal (HTTP ${response.code()})"
+        }
+    }
+
     private suspend fun handle(
         response: Response<ResponseData<AuthPayload>>,
         save: Boolean
@@ -37,7 +55,7 @@ class AuthRepository(
                 if (save) tokenStore.saveTokens(payload.accessToken, payload.refreshToken)
                 AuthResult(true, body?.message ?: "Berhasil", payload.user, payload.accessToken, payload.refreshToken)
             } else {
-                AuthResult(false, body?.message ?: "Request gagal (${response.code()})")
+                AuthResult(false, pesanGagal(response))
             }
         } catch (e: Exception) {
             AuthResult(false, "Gagal konek ke server: ${e.message ?: "unknown"}")
