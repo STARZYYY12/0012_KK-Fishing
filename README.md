@@ -94,8 +94,9 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 25 | Polish input & navigasi: semua tanggal/jam pakai DatePicker/TimePicker (booking, dashboard, transaksi), ikon profil di kanan atas, snackbar konfirmasi tambah ke keranjang + jumlah item | BELUM DIBUILD (verifikasi statis) |
 | 26 | Fix booking customer (daftar kolam selalu tampil) + admin kelola detail kolam: jenis pemancingan, jumlah lapak, harga/jam, durasi per sesi (jam selesai otomatis) | BELUM DIBUILD (verifikasi statis) |
 | 27 | Jadwal sesi mancing dari admin (SESI: Sesi 1 14:00–17:00, Sesi 2 20:00–23:00) + kolam KILOAN buka terus (bayar per kg) | BELUM DIBUILD (verifikasi statis) |
+| 28 | Jam operasional KILOAN (jam buka/tutup) + kuota sesi + booking memakai endpoint ketersediaan (sisa kuota, sesi penuh/lewat dinonaktifkan), jam kedatangan kiloan opsional | BELUM DIBUILD (verifikasi statis) |
 
-> Backend test lolos (183 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
+> Backend test lolos (208 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
 > build & uji di Android Studio wajib dilakukan sebelum demo.
 
 ## Cara Menguji Refresh Token (poin 9)
@@ -138,14 +139,37 @@ Lihat `gradle/libs.versions.toml`:
   memuat gambar dari URL `/uploads/...` di Compose (`AsyncImage`), sudah termasuk cache,
   tanpa permission tambahan. Tanpa library ini kita harus menulis loader + cache sendiri.
 
+## Cara Uji Manual Jam Operasional & Kuota (Hari 28)
+
+1. **Form kolam admin**
+   - Kelola Kolam & Tarif → "Ubah" kolam **Ikan Mas Kiloan**: pilih sistem `KILOAN` →
+     muncul **Jam buka** & **Jam tutup** (TimePicker 24 jam). Kosongkan salah satu → simpan
+     ditolak "Jam buka dan jam tutup wajib diisi untuk kolam KILOAN".
+   - Pindah ke sistem `SESI` → field jam operasional hilang (jam mengikuti sesi).
+   - Label harga ikut berubah: "Harga sewa per jam (Rp)" vs "Harga per kg (Rp)".
+2. **Kuota sesi**
+   - Pada kolam SESI → "Atur Sesi" → isi **Kuota peserta** (mis. 20) saat tambah/ubah sesi.
+   - Daftar sesi menampilkan "Kuota: 20".
+3. **Booking SESI (memakai ketersediaan)**
+   - Login customer → Booking Kolam → "Booking Baru" → pilih Galatama Lele → pilih tanggal.
+   - Muncul chip sesi: "Sesi 1 · 14:00-17:00 · sisa 20".
+   - Sesi yang sudah dimulai / penuh tampil non-aktif dengan alasannya
+     ("sesi sudah dimulai", "kuota penuh").
+   - Pilih sesi → Simpan → jam booking = jam sesi, total dari server (Rp50.000 × 3 jam).
+4. **Booking KILOAN**
+   - Pilih Ikan Mas Kiloan → teks menunjukkan jam operasional 08:00-23:00 + sisa kuota.
+   - "Jam kedatangan (opsional)" boleh dikosongkan (tombol "Kosongkan") → Simpan → booking
+     total Rp 0; kalau diisi di luar 08:00–23:00 backend menolak dengan pesan yang jelas.
+5. **Setelah jam tutup** — ubah jam perangkat/tes backend setelah 23:00 → booking kiloan
+   hari itu ditolak "Kolam sudah tutup untuk hari ini (WIB)".
+
 ## Cara Uji Manual Jadwal Sesi & Kolam Kiloan (Hari 27)
 
 Data demo setelah `npm run seed` di backend:
 ```
-KF001 Kolam Galatama Lele  SESI   Rp50000/jam  3 jam/sesi
-      Sesi 1 14:00-17:00 · Sesi 2 20:00-23:00
-KF002 Kolam Lele B         SESI   Rp40000/jam  1 jam/sesi
-KF003 Kolam Ikan Mas Kiloan KILOAN Rp35000/kg  buka terus
+KF001 Galatama Lele      SESI   Rp50000/jam  3 jam/sesi
+      Sesi 1 14:00-17:00 · Sesi 2 20:00-23:00 (kuota 20)
+KF003 Ikan Mas Kiloan    KILOAN Rp35000/kg   jam 08:00-23:00
 ```
 
 1. **Admin mengatur jadwal sesi**
