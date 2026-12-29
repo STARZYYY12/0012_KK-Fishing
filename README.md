@@ -99,6 +99,7 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 30 | Fase 5: logout mencabut refresh token di server (`POST /api/auth/logout`) + checklist uji menyeluruh | BELUM DIBUILD (verifikasi statis) |
 | 31 | Review Fase 5: input **berat (kg)** pada form transaksi admin untuk booking kiloan, kolom **pencarian booking** (kode/kolam/customer), input **nomor lapak** saat buat pesanan, tampilan nama kolam & customer di daftar booking | BELUM DIBUILD (verifikasi statis) |
 | 32 | Tema warna mengikuti referensi desain pemilik: netral terang (putih/slate) + aksen **teal #0D9488**, kartu rounded 16dp; menu & judul **"Kantin"** (sebelumnya "Canteen") | BELUM DIBUILD (verifikasi statis) |
+| 33 | Beranda bergaya kartu per role: customer (booking aktif + badge status, daftar kolam, aksi cepat), admin (statistik dashboard + menu cepat), kasir (pesanan menunggu/berjalan) + **bottom navigation**; komponen `StatusBadge`, tanggal "Sel, 29 Des 2026"; server mengirim `sesiNama` pada daftar booking | BELUM DIBUILD (verifikasi statis) |
 
 > Backend test lolos (208 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
 > build & uji di Android Studio wajib dilakukan sebelum demo.
