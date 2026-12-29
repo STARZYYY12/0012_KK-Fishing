@@ -16,5 +16,7 @@ data class Booking(
     // Diisi server pada daftar booking supaya layar tidak perlu request tambahan.
     val kolamNama: String? = null,
     val kolamSistem: String? = null,
-    val customerNama: String? = null
+    val customerNama: String? = null,
+    // Nama sesi (Sesi 1 / Sesi 2) bila booking memakai jadwal sesi.
+    val sesiNama: String? = null
 )

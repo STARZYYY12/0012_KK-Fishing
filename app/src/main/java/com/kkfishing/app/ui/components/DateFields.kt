@@ -82,6 +82,22 @@ object TanggalUtil {
         if (total > 23 * 60 + 59) return null
         return tulisJam(total / 60, total % 60)
     }
+
+    // "2026-12-29" -> "Sel, 29 Des 2026" (nama hari & bulan Bahasa Indonesia).
+    fun formatIndonesia(tanggal: String?): String {
+        val bersih = tanggal?.trim().orEmpty()
+        if (bersih.isEmpty()) return "-"
+        return runCatching {
+            val masuk = SimpleDateFormat(POLA, Locale.US).apply {
+                timeZone = UTC
+                isLenient = false
+            }.parse(bersih) ?: return bersih
+            val keluar = SimpleDateFormat("EEE, d MMM yyyy", Locale("in", "ID")).apply {
+                timeZone = UTC
+            }
+            keluar.format(masuk).replaceFirstChar { it.uppercase() }
+        }.getOrDefault(bersih)
+    }
 }
 
 // Field tanggal read-only + dialog kalender Material 3.
