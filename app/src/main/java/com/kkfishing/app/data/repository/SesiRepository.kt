@@ -15,8 +15,9 @@ class SesiRepository(private val api: SesiApi) {
         nama: String,
         jamMulai: String,
         jamSelesai: String,
-        isAktif: Boolean = true
-    ): SesiKolam = api.createSesi(kolamId, SesiRequest(nama, jamMulai, jamSelesai, isAktif)).ambilData()
+        isAktif: Boolean = true,
+        kuota: Int? = null
+    ): SesiKolam = api.createSesi(kolamId, SesiRequest(nama, jamMulai, jamSelesai, isAktif, kuota)).ambilData()
 
     suspend fun updateSesi(
         kolamId: Int,
@@ -24,8 +25,9 @@ class SesiRepository(private val api: SesiApi) {
         nama: String,
         jamMulai: String,
         jamSelesai: String,
-        isAktif: Boolean
-    ): SesiKolam = api.updateSesi(kolamId, id, SesiRequest(nama, jamMulai, jamSelesai, isAktif)).ambilData()
+        isAktif: Boolean,
+        kuota: Int? = null
+    ): SesiKolam = api.updateSesi(kolamId, id, SesiRequest(nama, jamMulai, jamSelesai, isAktif, kuota)).ambilData()
 
     suspend fun deleteSesi(kolamId: Int, id: Int) {
         api.deleteSesi(kolamId, id).ambilData()

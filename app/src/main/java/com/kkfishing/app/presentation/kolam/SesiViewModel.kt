@@ -53,7 +53,7 @@ class SesiViewModel(
         }
     }
 
-    fun simpan(id: Int?, nama: String, jamMulai: String, jamSelesai: String, isAktif: Boolean) {
+    fun simpan(id: Int?, nama: String, jamMulai: String, jamSelesai: String, isAktif: Boolean, kuota: Int? = null) {
         val mulai = jamMulai.trim()
         val selesai = jamSelesai.trim()
         if (nama.isBlank()) {
@@ -69,13 +69,17 @@ class SesiViewModel(
             _pesan.value = "Jam selesai harus lebih besar dari jam mulai"
             return
         }
+        if (kuota != null && kuota < 1) {
+            _pesan.value = "Kuota harus lebih dari 0"
+            return
+        }
         viewModelScope.launch {
             try {
                 if (id == null) {
-                    sesiRepository.createSesi(kolamId, nama.trim(), mulai, selesai, isAktif)
+                    sesiRepository.createSesi(kolamId, nama.trim(), mulai, selesai, isAktif, kuota)
                     _pesan.value = "Sesi dibuat ($mulai-$selesai)"
                 } else {
-                    sesiRepository.updateSesi(kolamId, id, nama.trim(), mulai, selesai, isAktif)
+                    sesiRepository.updateSesi(kolamId, id, nama.trim(), mulai, selesai, isAktif, kuota)
                     _pesan.value = "Sesi diperbarui"
                 }
                 muat()
@@ -89,7 +93,7 @@ class SesiViewModel(
         viewModelScope.launch {
             try {
                 sesiRepository.updateSesi(
-                    kolamId, sesi.id, sesi.nama, sesi.jamMulai.take(5), sesi.jamSelesai.take(5), aktif
+                    kolamId, sesi.id, sesi.nama, sesi.jamMulai.take(5), sesi.jamSelesai.take(5), aktif, sesi.kuota
                 )
                 _pesan.value = if (aktif) "Sesi diaktifkan" else "Sesi dinonaktifkan"
                 muat()

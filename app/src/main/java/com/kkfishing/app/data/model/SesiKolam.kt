@@ -8,5 +8,7 @@ data class SesiKolam(
     val nama: String,
     val jamMulai: String,
     val jamSelesai: String,
-    val isAktif: Boolean = true
+    val isAktif: Boolean = true,
+    // Kuota peserta; null berarti memakai kolam.kapasitas.
+    val kuota: Int? = null
 )
