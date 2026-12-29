@@ -41,6 +41,8 @@ import com.kkfishing.app.ui.Rupiah
 @Composable
 fun CashierScreen(
     onBack: () -> Unit,
+    // ADMIN hanya membaca (RBAC versi 3); KASIR memproses pesanan.
+    bolehProses: Boolean = true,
     viewModel: CashierViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -53,7 +55,7 @@ fun CashierScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Pesanan Masuk") },
+                title = { Text(if (bolehProses) "Pesanan Masuk" else "Daftar Pesanan") },
                 navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
                 actions = { TextButton(onClick = { viewModel.muat() }) { Text("Refresh") } }
             )
@@ -115,7 +117,7 @@ fun CashierScreen(
                                 Text("Status: ${pesanan.status}")
                                 Spacer(modifier = Modifier.height(8.dp))
 
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (bolehProses) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(
                                         onClick = { viewModel.ubahStatus(pesanan.id, "DITERIMA") },
                                         enabled = pesanan.status == "PENDING"
@@ -134,12 +136,14 @@ fun CashierScreen(
                                     ) { Text("Selesai") }
                                 }
 
-                                Spacer(modifier = Modifier.height(8.dp))
-                                OutlinedButton(
-                                    onClick = { konfirmasiBatalId = pesanan.id },
-                                    enabled = pesanan.status in bisaBatal
-                                ) {
-                                    Text(if (pesanan.status in bisaBatal) "Batalkan Pesanan" else "Tidak bisa dibatalkan (sudah DIPROSES)")
+                                if (bolehProses) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    OutlinedButton(
+                                        onClick = { konfirmasiBatalId = pesanan.id },
+                                        enabled = pesanan.status in bisaBatal
+                                    ) {
+                                        Text(if (pesanan.status in bisaBatal) "Batalkan Pesanan" else "Tidak bisa dibatalkan (sudah DIPROSES)")
+                                    }
                                 }
                             }
                         }

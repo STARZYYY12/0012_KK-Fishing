@@ -19,7 +19,7 @@ data class TransaksiFilter(
     val sampai: String? = null
 )
 
-// Layar transaksi (khusus ADMIN): catat, lihat + filter, tandai LUNAS.
+// Layar transaksi (KASIR — RBAC versi 3): catat, lihat + filter, tandai LUNAS, unggah bukti TRANSFER.
 // Semua akses data lewat repository; UI tidak menyentuh Retrofit.
 class TransaksiViewModel(
     private val repository: TransaksiRepository = ServiceLocator.transaksiRepository
@@ -78,11 +78,16 @@ class TransaksiViewModel(
         }
     }
 
-    fun tandaiLunas(id: Int) {
+    // RBAC versi 3: kasir menerima uang, jadi metode pembayaran wajib saat pelunasan.
+    fun tandaiLunas(id: Int, metodeBayar: String) {
+        if (metodeBayar != "TUNAI" && metodeBayar != "TRANSFER") {
+            _pesan.value = "Metode pembayaran harus TUNAI atau TRANSFER"
+            return
+        }
         viewModelScope.launch {
             try {
-                val trx = repository.updateStatus(id, "LUNAS")
-                _pesan.value = "Transaksi ${trx.kode ?: trx.id} ditandai LUNAS"
+                val trx = repository.updateStatus(id, "LUNAS", metodeBayar)
+                _pesan.value = "Transaksi ${trx.kode ?: trx.id} ditandai LUNAS ($metodeBayar)"
                 muat()
             } catch (e: Exception) {
                 _pesan.value = e.pesanRamah()

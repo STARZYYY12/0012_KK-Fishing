@@ -18,7 +18,9 @@ import com.kkfishing.app.presentation.auth.LoginScreen
 import com.kkfishing.app.presentation.auth.RegisterScreen
 import com.kkfishing.app.presentation.auth.SplashScreen
 import com.kkfishing.app.presentation.auth.SplashViewModel
+import com.kkfishing.app.presentation.booking.BookingKelolaScreen
 import com.kkfishing.app.presentation.booking.BookingScreen
+import com.kkfishing.app.presentation.kategori.KategoriScreen
 import com.kkfishing.app.presentation.canteen.CanteenScreen
 import com.kkfishing.app.presentation.cashier.CashierScreen
 import com.kkfishing.app.presentation.dashboard.DashboardScreen
@@ -101,6 +103,7 @@ fun AppNavGraph(
         composable(Screen.Home.route) {
             HomeScreen(
                 onBookingClick = { navController.navigate(Screen.Booking.route) },
+                onBookingKelolaClick = { navController.navigate(Screen.BookingKelola.route) },
                 onKolamClick = { navController.navigate(Screen.Kolam.route) },
                 onStafClick = { navController.navigate(Screen.Staf.route) },
                 onCanteenClick = { navController.navigate(Screen.Canteen.route) },
@@ -108,6 +111,7 @@ fun AppNavGraph(
                 onCashierClick = { navController.navigate(Screen.Cashier.route) },
                 onTransaksiClick = { navController.navigate(Screen.Transaksi.route) },
                 onDashboardClick = { navController.navigate(Screen.Dashboard.route) },
+                onKategoriClick = { navController.navigate(Screen.Kategori.route) },
                 onProdukClick = { navController.navigate(Screen.Produk.route) },
                 onProfilClick = { navController.navigate(Screen.Profil.route) },
                 onLogoutSelesai = {
@@ -141,7 +145,26 @@ fun AppNavGraph(
         }
 
         composable(Screen.Cashier.route) {
-            CashierScreen(onBack = { navController.popBackStack() })
+            // Kasir memproses pesanan; ADMIN hanya membaca (RBAC versi 3).
+            CashierScreen(
+                onBack = { navController.popBackStack() },
+                bolehProses = Session.currentUser?.role == "KASIR"
+            )
+        }
+
+        composable(Screen.BookingKelola.route) {
+            BookingKelolaScreen(
+                bolehUbah = Session.currentUser?.role == "KASIR",
+                onBack = { navController.popBackStack() },
+                viewModel = viewModel()
+            )
+        }
+
+        composable(Screen.Kategori.route) {
+            KategoriScreen(
+                onBack = { navController.popBackStack() },
+                viewModel = viewModel()
+            )
         }
 
         composable(Screen.Transaksi.route) {

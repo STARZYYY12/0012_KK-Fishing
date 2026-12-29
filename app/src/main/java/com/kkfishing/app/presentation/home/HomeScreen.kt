@@ -66,6 +66,7 @@ import com.kkfishing.app.ui.components.TanggalUtil
 @Composable
 fun HomeScreen(
     onBookingClick: () -> Unit,
+    onBookingKelolaClick: () -> Unit,
     onKolamClick: () -> Unit,
     onStafClick: () -> Unit,
     onCanteenClick: () -> Unit,
@@ -73,6 +74,7 @@ fun HomeScreen(
     onCashierClick: () -> Unit,
     onTransaksiClick: () -> Unit,
     onDashboardClick: () -> Unit,
+    onKategoriClick: () -> Unit,
     onProdukClick: () -> Unit,
     onProfilClick: () -> Unit,
     onLogoutSelesai: () -> Unit,
@@ -127,7 +129,7 @@ fun HomeScreen(
                 HomeBottomBar(
                     role = role,
                     onHome = { },
-                    onBooking = onBookingClick,
+                    onBooking = if (isCustomer) onBookingClick else onBookingKelolaClick,
                     onCanteen = onCanteenClick,
                     onOrders = onOrdersClick,
                     onCashier = onCashierClick,
@@ -189,10 +191,12 @@ fun HomeScreen(
                 BerandaAdmin(
                     data = data,
                     onDashboardClick = onDashboardClick,
-                    onBookingClick = onBookingClick,
+                    onBookingClick = onBookingKelolaClick,
+                    onKategoriClick = onKategoriClick,
                     onKolamClick = onKolamClick,
                     onProdukClick = onProdukClick,
                     onStafClick = onStafClick,
+                    onBookingKelolaClick = onBookingKelolaClick,
                     onTransaksiClick = onTransaksiClick,
                     onCanteenClick = onCanteenClick,
                     onOrdersClick = onOrdersClick,
@@ -206,7 +210,9 @@ fun HomeScreen(
                     data = data,
                     onCashierClick = onCashierClick,
                     onOrdersClick = onOrdersClick,
-                    onCanteenClick = onCanteenClick
+                    onCanteenClick = onCanteenClick,
+                    onBookingKelolaClick = onBookingKelolaClick,
+                    onTransaksiClick = onTransaksiClick
                 )
             }
 
@@ -371,6 +377,7 @@ private fun BerandaAdmin(
     data: HomeData,
     onDashboardClick: () -> Unit,
     onBookingClick: () -> Unit,
+    onKategoriClick: () -> Unit,
     onKolamClick: () -> Unit,
     onProdukClick: () -> Unit,
     onStafClick: () -> Unit,
@@ -429,27 +436,20 @@ private fun BerandaAdmin(
     JudulBagian("MENU CEPAT")
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         TileMenu(Icons.Filled.Star, "Dashboard & Laporan", "Pendapatan & grafik", onDashboardClick, Modifier.weight(1f))
-        TileMenu(Icons.Filled.DateRange, "Booking", "Setujui / ubah status", onBookingClick, Modifier.weight(1f))
+        TileMenu(Icons.Filled.DateRange, "Daftar Booking", "Lihat saja (kasir yang memproses)", onBookingClick, Modifier.weight(1f))
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         TileMenu(Icons.Filled.Build, "Kelola Kolam", "Tarif, lapak, sesi", onKolamClick, Modifier.weight(1f))
+        TileMenu(Icons.Filled.List, "Kategori", "Kategori kantin", onKategoriClick, Modifier.weight(1f))
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         TileMenu(Icons.Filled.ShoppingCart, "Kelola Produk", "Menu kantin & foto", onProdukClick, Modifier.weight(1f))
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         TileMenu(Icons.Filled.Person, "Akun Staf", "Admin & kasir", onStafClick, Modifier.weight(1f))
-        TileMenu(Icons.Filled.CheckCircle, "Transaksi", "Catat & verifikasi", onTransaksiClick, Modifier.weight(1f))
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        TileMenu(Icons.Filled.List, "Pesanan", "Lihat semua pesanan", onCashierClick, Modifier.weight(1f))
         TileMenu(Icons.Filled.ShoppingCart, "Kantin", "Lihat menu", onCanteenClick, Modifier.weight(1f))
-        TileMenu(Icons.Filled.List, "Pesanan", "Semua pesanan", onOrdersClick, Modifier.weight(1f))
     }
-    TileMenu(
-        Icons.Filled.List,
-        "Pesanan Masuk (Kasir)",
-        "Layar kasir: proses & batalkan pesanan",
-        onCashierClick,
-        Modifier.fillMaxWidth()
-    )
 }
 
 // ---------------- Kasir ----------------
@@ -459,7 +459,9 @@ private fun BerandaKasir(
     data: HomeData,
     onCashierClick: () -> Unit,
     onOrdersClick: () -> Unit,
-    onCanteenClick: () -> Unit
+    onCanteenClick: () -> Unit,
+    onBookingKelolaClick: () -> Unit,
+    onTransaksiClick: () -> Unit
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         KartuStatistik(
@@ -485,7 +487,11 @@ private fun BerandaKasir(
         Modifier.fillMaxWidth()
     )
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        TileMenu(Icons.Filled.DateRange, "Daftar Pesanan", "Semua pesanan", onOrdersClick, Modifier.weight(1f))
+        TileMenu(Icons.Filled.DateRange, "Booking", "Setujui, mulai, selesai + terima bayar", onBookingKelolaClick, Modifier.weight(1f))
+        TileMenu(Icons.Filled.CheckCircle, "Transaksi", "Tandai lunas & bukti transfer", onTransaksiClick, Modifier.weight(1f))
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        TileMenu(Icons.Filled.List, "Daftar Pesanan", "Semua pesanan", onOrdersClick, Modifier.weight(1f))
         TileMenu(Icons.Filled.ShoppingCart, "Kantin", "Lihat menu", onCanteenClick, Modifier.weight(1f))
     }
 }
@@ -619,8 +625,9 @@ private fun HomeBottomBar(
             }
 
             "KASIR" -> {
-                NavigationBarItem(false, onCashier, { Icon(Icons.Filled.List, contentDescription = null) }, label = { Text("Pesanan Masuk") })
-                NavigationBarItem(false, onCanteen, { Icon(Icons.Filled.ShoppingCart, contentDescription = null) }, label = { Text("Kantin") })
+                NavigationBarItem(false, onBooking, { Icon(Icons.Filled.DateRange, contentDescription = null) }, label = { Text("Booking") })
+                NavigationBarItem(false, onCashier, { Icon(Icons.Filled.List, contentDescription = null) }, label = { Text("Pesanan") })
+                NavigationBarItem(false, onOrders, { Icon(Icons.Filled.CheckCircle, contentDescription = null) }, label = { Text("Transaksi") })
             }
 
             else -> {

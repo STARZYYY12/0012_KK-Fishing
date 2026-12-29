@@ -54,7 +54,7 @@ import com.kkfishing.app.ui.components.TanggalField
 import com.kkfishing.app.ui.components.WhenState
 import com.kkfishing.app.ui.Rupiah
 
-// Transaksi (khusus ADMIN): catat pembayaran pesanan/booking, filter, tandai LUNAS.
+// Transaksi (KASIR, RBAC versi 3): catat pembayaran pesanan/booking, filter, tandai LUNAS dengan metode.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransaksiScreen(
@@ -70,6 +70,7 @@ fun TransaksiScreen(
     var dariFilter by remember { mutableStateOf("") }
     var sampaiFilter by remember { mutableStateOf("") }
     var showDialog by remember { mutableStateOf(false) }
+    var lunasUntuk by remember { mutableStateOf<Int?>(null) }
 
     // Photo Picker untuk bukti bayar (tanpa permission tambahan).
     val context = LocalContext.current
@@ -92,7 +93,7 @@ fun TransaksiScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Transaksi (Admin)") },
+                title = { Text("Transaksi") },
                 navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
                 actions = {
                     TextButton(onClick = { showDialog = true }) { Text("Catat") }
@@ -192,7 +193,7 @@ fun TransaksiScreen(
                                     "${t.kode ?: "TRX-${t.id}"} · ${t.target}",
                                     style = MaterialTheme.typography.titleMedium
                                 )
-                                Text("Metode: ${t.metodeBayar} · Status: ${t.status}")
+                                Text("Metode: ${t.metodeBayar ?: "Bayar nanti"} · Status: ${t.status}")
                                 Text("Total: ${Rupiah.format(t.totalBayar)}" +
                                     if (t.beratKg != null) " · berat ${t.beratKg} kg" else "")
                                 Text("Dibayar pada: ${t.dibayarPada ?: "-"}")
@@ -220,7 +221,7 @@ fun TransaksiScreen(
                                         }) { Text(if (t.buktiBayar == null) "Unggah Bukti" else "Ganti Bukti") }
                                     }
                                     if (t.status != "LUNAS") {
-                                        OutlinedButton(onClick = { viewModel.tandaiLunas(t.id) }) {
+                                        OutlinedButton(onClick = { lunasUntuk = t.id }) {
                                             Text("Tandai Lunas")
                                         }
                                     }
@@ -231,6 +232,27 @@ fun TransaksiScreen(
                 }
             }
         }
+    }
+
+    lunasUntuk?.let { id ->
+        AlertDialog(
+            onDismissRequest = { lunasUntuk = null },
+            title = { Text("Tandai lunas") },
+            text = { Text("Pilih metode pembayaran yang diterima kasir.") },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Button(onClick = {
+                        lunasUntuk = null
+                        viewModel.tandaiLunas(id, "TUNAI")
+                    }) { Text("TUNAI") }
+                    Button(onClick = {
+                        lunasUntuk = null
+                        viewModel.tandaiLunas(id, "TRANSFER")
+                    }) { Text("TRANSFER") }
+                }
+            },
+            dismissButton = { TextButton(onClick = { lunasUntuk = null }) { Text("Batal") } }
+        )
     }
 
     if (showDialog) {
