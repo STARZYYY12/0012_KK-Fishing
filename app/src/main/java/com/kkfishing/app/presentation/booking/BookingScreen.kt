@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -49,6 +51,7 @@ fun BookingScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pesan by viewModel.pesan.collectAsStateWithLifecycle()
+    val daftarKolam by viewModel.kolam.collectAsStateWithLifecycle()
     AutoHapusPesan(pesan, viewModel::bersihkanPesan)
 
     var showForm by remember { mutableStateOf(false) }
@@ -145,24 +148,45 @@ fun BookingScreen(
             onDismissRequest = { showForm = false },
             title = { Text("Booking Baru") },
             text = {
-                Column {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(
                         "Pilih kolam bertarif, lalu pilih tanggal dan jam lewat pemilih di bawah. " +
                             "Total dihitung otomatis oleh server.",
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    val daftarKolam = (state as? UiState.Success<BookingUi>)?.data?.kolam ?: emptyList()
-                    if (daftarKolam.isEmpty()) {
-                        Text("Belum ada kolam. Admin harus menambah kolam + tarif dulu.")
+                    val kolamSiap = daftarKolam.filter { it.harga > 0 }
+                    if (kolamSiap.isEmpty()) {
+                        Text("Belum ada kolam dengan tarif. Admin harus mengisi harga kolam dulu di menu Kelola Kolam.")
                     }
-                    daftarKolam.forEach { k ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            FilterChip(
-                                selected = kolamTerpilih == k.id,
-                                onClick = { kolamTerpilih = k.id },
-                                label = { Text("${k.nama} (Rp ${k.harga}/jam)") }
-                            )
+                    kolamSiap.forEach { k ->
+                        Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Column(modifier = Modifier.padding(8.dp)) {
+                                FilterChip(
+                                    selected = kolamTerpilih == k.id,
+                                    onClick = {
+                                        kolamTerpilih = k.id
+                                        // Jam selesai otomatis mengikuti durasi standar kolam.
+                                        TanggalUtil.tambahJam(jamMulai, k.durasiJam)?.let { jamSelesai = it }
+                                    },
+                                    label = { Text(k.nama) }
+                                )
+                                Text(
+                                    "Jenis pemancingan: ${k.jenisIkan ?: "-"} · ${k.kapasitas} lapak",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    "Rp ${k.harga}/jam · ${k.durasiJam} jam per sesi",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                if (k.status != "TERSEDIA") {
+                                    Text(
+                                        "Status: ${k.status}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))

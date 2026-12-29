@@ -72,6 +72,16 @@ object TanggalUtil {
     }
 
     fun tulisJam(jam: Int, menit: Int): String = String.format(Locale.US, "%02d:%02d", jam, menit)
+
+    // Tambah sejumlah jam ke "HH:mm". Null bila hasilnya melewati 23:59
+    // (backend menolak jam selesai yang lebih kecil / beda hari).
+    fun tambahJam(jam: String?, tambahJam: Int): String? {
+        val awal = bacaJam(jam) ?: return null
+        if (tambahJam < 0) return null
+        val total = awal.first * 60 + awal.second + tambahJam * 60
+        if (total > 23 * 60 + 59) return null
+        return tulisJam(total / 60, total % 60)
+    }
 }
 
 // Field tanggal read-only + dialog kalender Material 3.

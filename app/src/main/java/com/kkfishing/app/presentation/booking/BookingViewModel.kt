@@ -32,6 +32,11 @@ class BookingViewModel(
     private val _pesan = MutableStateFlow<String?>(null)
     val pesan: StateFlow<String?> = _pesan.asStateFlow()
 
+    // Daftar kolam dipisah dari daftar booking: customer baru (belum punya booking)
+    // tetap harus bisa melihat & memilih kolam di form Booking Baru.
+    private val _kolam = MutableStateFlow<List<Kolam>>(emptyList())
+    val kolam: StateFlow<List<Kolam>> = _kolam.asStateFlow()
+
     private val polajam = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
 
     init {
@@ -42,13 +47,14 @@ class BookingViewModel(
         _state.value = UiState.Loading
         viewModelScope.launch {
             try {
+                val daftarKolam = runCatching { kolamRepository.getKolam() }.getOrDefault(emptyList())
+                _kolam.value = daftarKolam
                 val bookings = bookingRepository.getBookings()
-                val kolam = kolamRepository.getKolam()
                 val admin = Session.currentUser?.role == "ADMIN"
                 _state.value = if (bookings.isEmpty()) {
                     UiState.Empty
                 } else {
-                    UiState.Success(BookingUi(bookings, kolam, admin))
+                    UiState.Success(BookingUi(bookings, daftarKolam, admin))
                 }
             } catch (e: Exception) {
                 _state.value = UiState.Error(e.pesanRamah())
