@@ -6,10 +6,10 @@ import com.kkfishing.app.core.ServiceLocator
 import com.kkfishing.app.data.local.Session
 import com.kkfishing.app.data.model.Booking
 import com.kkfishing.app.data.model.Kolam
-import com.kkfishing.app.data.model.SesiKolam
+import com.kkfishing.app.data.model.Ketersediaan
 import com.kkfishing.app.data.repository.BookingRepository
+import com.kkfishing.app.data.repository.KetersediaanRepository
 import com.kkfishing.app.data.repository.KolamRepository
-import com.kkfishing.app.data.repository.SesiRepository
 import com.kkfishing.app.ui.UiState
 import com.kkfishing.app.ui.pesanRamah
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +26,7 @@ data class BookingUi(
 class BookingViewModel(
     private val bookingRepository: BookingRepository = ServiceLocator.bookingRepository,
     private val kolamRepository: KolamRepository = ServiceLocator.kolamRepository,
-    private val sesiRepository: SesiRepository = ServiceLocator.sesiRepository
+    private val ketersediaanRepository: KetersediaanRepository = ServiceLocator.ketersediaanRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<UiState<BookingUi>>(UiState.Loading)
@@ -40,9 +40,9 @@ class BookingViewModel(
     private val _kolam = MutableStateFlow<List<Kolam>>(emptyList())
     val kolam: StateFlow<List<Kolam>> = _kolam.asStateFlow()
 
-    // Jadwal sesi kolam yang sedang dipilih di form booking (diisi admin).
-    private val _sesi = MutableStateFlow<List<SesiKolam>>(emptyList())
-    val sesi: StateFlow<List<SesiKolam>> = _sesi.asStateFlow()
+    // Ketersediaan kolam pada tanggal tertentu (jam sesi / jam buka-tutup + sisa kuota).
+    private val _ketersediaan = MutableStateFlow<Ketersediaan?>(null)
+    val ketersediaan: StateFlow<Ketersediaan?> = _ketersediaan.asStateFlow()
 
     private val polajam = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
 
@@ -69,13 +69,13 @@ class BookingViewModel(
         }
     }
 
-    // Muat jadwal sesi kolam yang dipilih (kolam SESI bisa punya 2 sesi per hari).
-    fun muatSesi(kolamId: Int) {
-        _sesi.value = emptyList()
-        if (kolamId <= 0) return
+    // Muat ketersediaan kolam untuk tanggal terpilih (dipakai form booking).
+    fun muatKetersediaan(kolamId: Int, tanggal: String) {
+        _ketersediaan.value = null
+        if (kolamId <= 0 || tanggal.isBlank()) return
         viewModelScope.launch {
-            runCatching { sesiRepository.getSesi(kolamId) }
-                .onSuccess { daftar -> _sesi.value = daftar }
+            runCatching { ketersediaanRepository.getKetersediaan(kolamId, tanggal) }
+                .onSuccess { data -> _ketersediaan.value = data }
         }
     }
 

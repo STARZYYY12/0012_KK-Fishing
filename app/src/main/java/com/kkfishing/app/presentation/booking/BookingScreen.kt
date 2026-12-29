@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -145,7 +146,14 @@ fun BookingScreen(
     }
 
     val kolamDipilih = daftarKolam.firstOrNull { it.id == kolamTerpilih }
-    val daftarSesi by viewModel.sesi.collectAsStateWithLifecycle()
+    val ketersediaan by viewModel.ketersediaan.collectAsStateWithLifecycle()
+    val daftarSesiTersedia = ketersediaan?.sesi ?: emptyList()
+
+    // Setiap kali kolam atau tanggal berubah, ambil ketersediaan (jam + sisa kuota).
+    LaunchedEffect(kolamTerpilih, tanggal) {
+        val idKolam = kolamTerpilih ?: 0
+        if (idKolam > 0 && tanggal.isNotBlank()) viewModel.muatKetersediaan(idKolam, tanggal)
+    }
 
     if (showForm) {
         AlertDialog(
@@ -154,8 +162,8 @@ fun BookingScreen(
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(
-                        "Pilih kolam dulu. Kolam sistem SESI memakai jam yang ditentukan admin; " +
-                            "kolam KILOAN buka terus dan dibayar per kg di kasir.",
+                        "Pilih kolam, lalu tanggal. Kolam SESI memakai jam sesi yang ditentukan admin " +
+                            "(beserta sisa kuota); kolam KILOAN buka sesuai jam operasional dan dibayar per kg.",
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -171,11 +179,8 @@ fun BookingScreen(
                                     onClick = {
                                         kolamTerpilih = k.id
                                         sesiTerpilih = null
-                                        // Ambil jadwal sesi kolam ini (kalau ada).
-                                        viewModel.muatSesi(k.id)
-                                        if (k.sistem != "KILOAN") {
-                                            TanggalUtil.tambahJam(jamMulai, k.durasiJam)?.let { jamSelesai = it }
-                                        }
+                                        jamMulai = ""
+                                        jamSelesai = ""
                                     },
                                     label = { Text(k.nama) }
                                 )
@@ -184,8 +189,13 @@ fun BookingScreen(
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 Text(
-                                    if (k.sistem == "KILOAN") "Buka terus · Rp ${k.harga}/kg"
-                                    else "Rp ${k.harga}/jam · ${k.durasiJam} jam per sesi",
+                                    when (k.sistem) {
+                                        "KILOAN" -> "Buka terus · Rp ${k.harga}/kg" +
+                                            if (k.jamBuka != null && k.jamTutup != null) {
+                                                " · ${k.jamBuka.take(5)}-${k.jamTutup.take(5)}"
+                                            } else ""
+                                        else -> "Rp ${k.harga}/jam · ${k.durasiJam} jam per sesi"
+                                    },
                                     style = MaterialTheme.typography.bodySmall
                                 )
                                 if (k.status != "TERSEDIA") {
@@ -208,40 +218,90 @@ fun BookingScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     if (kolamDipilih?.sistem == "KILOAN") {
-                        // Kiloan: buka terus, cukup jam kedatangan.
+                        // Kiloan: jam operasional + jam kedatangan opsional (boleh kosong).
+                        val buka = ketersediaan?.jamBuka ?: kolamDipilih.jamBuka
+                        val tutup = ketersediaan?.jamTutup ?: kolamDipilih.jamTutup
                         Text(
-                            "Kolam buka terus (kiloan). Jam selesai diisi server (perkiraan 1 jam), " +
-                                "biaya sewa Rp 0 dan pembayaran ditimbang per kg di kasir.",
+                            "Kolam buka terus (kiloan)" +
+                                if (buka != null && tutup != null) {
+                                    " pada ${buka.take(5)}-${tutup.take(5)} WIB."
+                                } else ".",
                             style = MaterialTheme.typography.bodySmall
                         )
+                        if (ketersediaan?.sisaKuota != null) {
+                            Text(
+                                "Terisi: ${ketersediaan?.terisi} · Sisa kuota: ${ketersediaan?.sisaKuota}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        if (ketersediaan != null && ketersediaan?.bisaDipesan == false) {
+                            Text(
+                                "Tidak bisa dipesan: ${ketersediaan?.alasan}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                         Spacer(modifier = Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             JamField(
-                                label = "Jam datang",
+                                label = "Jam kedatangan (opsional)",
                                 jam = jamMulai,
                                 onJam = { jamMulai = it },
                                 jamAwal = 8 to 0,
                                 modifier = Modifier.weight(1f)
                             )
+                            TextButton(onClick = { jamMulai = "" }) { Text("Kosongkan") }
                         }
-                    } else if (daftarSesi.isNotEmpty()) {
-                        // Kolam sistem SESI berjadwal: pilih sesi, jam mengikuti admin.
-                        Text("Sesi mancing (jam ditentukan admin)", style = MaterialTheme.typography.titleSmall)
-                        daftarSesi.forEach { s ->
-                            val judul = "${s.nama} · ${s.jamMulai.take(5)}-${s.jamSelesai.take(5)}"
-                            FilterChip(
-                                selected = sesiTerpilih == s.id,
-                                onClick = {
-                                    if (s.isAktif) {
-                                        sesiTerpilih = s.id
-                                        jamMulai = s.jamMulai.take(5)
-                                        jamSelesai = s.jamSelesai.take(5)
-                                    }
-                                },
-                                enabled = s.isAktif,
-                                label = { Text(if (s.isAktif) judul else "$judul (nonaktif)") },
-                                modifier = Modifier.padding(vertical = 2.dp)
+                        Text(
+                            "Biaya sewa Rp 0; pembayaran dihitung per kg saat timbang di kasir.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    } else if (kolamDipilih != null) {
+                        Text(
+                            "Sesi mancing (jam ditentukan admin)",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        when {
+                            ketersediaan == null -> Text(
+                                "Memuat jadwal sesi…",
+                                style = MaterialTheme.typography.bodySmall
                             )
+
+                            daftarSesiTersedia.isEmpty() -> Text(
+                                "Kolam ini belum punya jadwal sesi. Hubungi admin.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+
+                            else -> daftarSesiTersedia.forEach { s ->
+                                val judul = "${s.nama} · ${s.jamMulai.take(5)}-${s.jamSelesai.take(5)}" +
+                                    " · sisa ${s.sisaKuota ?: "-"}"
+                                Column {
+                                    FilterChip(
+                                        selected = sesiTerpilih == s.id,
+                                        onClick = {
+                                            if (s.bisaDipesan) {
+                                                sesiTerpilih = s.id
+                                                jamMulai = s.jamMulai.take(5)
+                                                jamSelesai = s.jamSelesai.take(5)
+                                            }
+                                        },
+                                        enabled = s.bisaDipesan,
+                                        label = { Text(judul) },
+                                        modifier = Modifier.padding(vertical = 2.dp)
+                                    )
+                                    if (!s.bisaDipesan && s.alasan != null) {
+                                        Text(
+                                            "  ${s.alasan}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                }
+                            }
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
@@ -249,24 +309,6 @@ fun BookingScreen(
                             else "Jam booking mengikuti sesi: $jamMulai - $jamSelesai",
                             style = MaterialTheme.typography.bodySmall
                         )
-                    } else {
-                        // Kolam SESI yang belum punya jadwal: isi jam manual seperti sebelumnya.
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            JamField(
-                                label = "Jam mulai",
-                                jam = jamMulai,
-                                onJam = { jamMulai = it },
-                                jamAwal = 8 to 0,
-                                modifier = Modifier.weight(1f)
-                            )
-                            JamField(
-                                label = "Jam selesai",
-                                jam = jamSelesai,
-                                onJam = { jamSelesai = it },
-                                jamAwal = 10 to 0,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
                     }
                 }
             },
