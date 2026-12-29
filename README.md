@@ -92,8 +92,9 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 23 | Fase 3: Dashboard & laporan pendapatan (admin) — kartu ringkasan, filter tanggal/metode, grafik batang per hari/bulan, rincian transaksi LUNAS | ✅ (belum di-build di sini) |
 | 24 | Fase 4: layar Profil (semua role), Kelola Produk + foto (Photo Picker), unggah bukti bayar transaksi TRANSFER, dialog konfirmasi nonaktifkan staf | BELUM DIBUILD (kode selesai, verifikasi statis saja) |
 | 25 | Polish input & navigasi: semua tanggal/jam pakai DatePicker/TimePicker (booking, dashboard, transaksi), ikon profil di kanan atas, snackbar konfirmasi tambah ke keranjang + jumlah item | BELUM DIBUILD (verifikasi statis) |
+| 26 | Fix booking customer (daftar kolam selalu tampil) + admin kelola detail kolam: jenis pemancingan, jumlah lapak, harga/jam, durasi per sesi (jam selesai otomatis) | BELUM DIBUILD (verifikasi statis) |
 
-> Backend test lolos (138 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
+> Backend test lolos (155 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
 > build & uji di Android Studio wajib dilakukan sebelum demo.
 
 ## Cara Menguji Refresh Token (poin 9)
@@ -135,6 +136,26 @@ Lihat `gradle/libs.versions.toml`:
   `gradle/libs.versions.toml` dan `app/build.gradle.kts`. Alasan: satu-satunya cara ringan
   memuat gambar dari URL `/uploads/...` di Compose (`AsyncImage`), sudah termasuk cache,
   tanpa permission tambahan. Tanpa library ini kita harus menulis loader + cache sendiri.
+
+## Cara Uji Manual Booking Customer & Detail Kolam (Hari 26)
+
+1. **Booking sebagai customer (bug lama: kolam tidak muncul)**
+   - Login customer (akun yang belum pernah booking) → "Booking Kolam".
+   - Daftar booking kosong itu wajar; tombol top bar "Booking Baru" tetap ada.
+   - Klik "Booking Baru" → **daftar kolam harus muncul** dengan detail:
+     `Jenis pemancingan: Nila · 42 lapak` dan `Rp 10000/jam · 1 jam per sesi`.
+   - Pilih kolam → jam selesai otomatis terisi = jam mulai + durasi kolam (mis. pilih KF001
+     durasi 1 jam, jam mulai 08:00 → jam selesai 09:00). Bisa diubah manual lewat dialog jam.
+   - Isi tanggal (kalender) → "Simpan" → muncul notifikasi total harga dari server.
+2. **Detail kolam sebagai admin**
+   - Login admin → "Kelola Kolam & Tarif" → "Ubah" pada kolam.
+   - Ubah: Jenis pemancingan (chip Nila/Lele/Mas/Patin atau ketik sendiri), Jumlah lapak,
+     Harga sewa per jam, Durasi per sesi (chip 1-4 jam atau ketik 1-24), Status.
+   - Simpan → daftar menampilkan "Tarif: Rp …/jam · N jam per sesi" dan "Jumlah lapak: N lapak".
+   - Uji validasi: durasi 0 atau 25 → pesan "Durasi per sesi harus 1-24 jam"; harga 0 →
+     "Tarif per jam wajib lebih dari 0".
+3. **Efek ke customer**: setelah admin mengubah durasi kolam jadi 2 jam, form booking customer
+   otomatis mengisi jam selesai = jam mulai + 2 jam saat kolam itu dipilih.
 
 ## Cara Uji Manual Polish Input & Navigasi (Hari 25)
 
