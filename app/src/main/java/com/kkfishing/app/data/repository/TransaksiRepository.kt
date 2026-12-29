@@ -6,6 +6,7 @@ import com.kkfishing.app.data.remote.CreateTransaksiRequest
 import com.kkfishing.app.data.remote.ResponseData
 import com.kkfishing.app.data.remote.TransaksiApi
 import com.kkfishing.app.data.remote.UpdateTransaksiStatusRequest
+import com.kkfishing.app.data.remote.partGambar
 import retrofit2.Response
 
 class TransaksiRepository(private val api: TransaksiApi) {
@@ -51,6 +52,13 @@ class TransaksiRepository(private val api: TransaksiApi) {
 
     suspend fun updateStatus(id: Int, status: String): Transaksi {
         val response = api.updateStatus(id, UpdateTransaksiStatusRequest(status))
+        if (!response.isSuccessful) throw IllegalStateException(pesanGagal(response))
+        return response.body()?.data ?: throw IllegalStateException("Respons server kosong")
+    }
+
+    // Bukti bayar: hanya untuk transaksi TRANSFER (ditolak backend bila bukan).
+    suspend fun uploadBukti(id: Int, bytes: ByteArray, namaFile: String, tipe: String): Transaksi {
+        val response = api.uploadBukti(id, partGambar("bukti", bytes, namaFile, tipe))
         if (!response.isSuccessful) throw IllegalStateException(pesanGagal(response))
         return response.body()?.data ?: throw IllegalStateException("Respons server kosong")
     }

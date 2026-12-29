@@ -1,11 +1,14 @@
 package com.kkfishing.app.data.remote
 
 import com.kkfishing.app.data.model.Transaksi
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -35,4 +38,9 @@ interface TransaksiApi {
 
     @PATCH("api/transaksi/{id}/status")
     suspend fun updateStatus(@Path("id") id: Int, @Body body: UpdateTransaksiStatusRequest): Response<ResponseData<Transaksi>>
+
+    // Bukti bayar (opsional, hanya TRANSFER): JPEG/PNG maks 2 MB.
+    @Multipart
+    @POST("api/transaksi/{id}/bukti")
+    suspend fun uploadBukti(@Path("id") id: Int, @Part bukti: MultipartBody.Part): Response<ResponseData<Transaksi>>
 }

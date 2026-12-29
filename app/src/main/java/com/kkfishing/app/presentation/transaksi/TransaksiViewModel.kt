@@ -84,6 +84,32 @@ class TransaksiViewModel(
         }
     }
 
+    // Bukti bayar dari Photo Picker (khusus TRANSFER, JPEG/PNG maks 2 MB).
+    fun unggahBukti(id: Int, bytes: ByteArray?, tipe: String) {
+        if (bytes == null || bytes.isEmpty()) {
+            _pesan.value = "Gambar tidak terbaca"
+            return
+        }
+        if (bytes.size > 2 * 1024 * 1024) {
+            _pesan.value = "Ukuran bukti maksimal 2 MB"
+            return
+        }
+        if (tipe != "image/jpeg" && tipe != "image/png") {
+            _pesan.value = "Bukti harus JPEG atau PNG"
+            return
+        }
+        viewModelScope.launch {
+            try {
+                val nama = if (tipe == "image/png") "bukti.png" else "bukti.jpg"
+                repository.uploadBukti(id, bytes, nama, tipe)
+                _pesan.value = "Bukti bayar tersimpan"
+                muat()
+            } catch (e: Exception) {
+                _pesan.value = e.pesanRamah()
+            }
+        }
+    }
+
     fun bersihkanPesan() {
         _pesan.value = null
     }

@@ -10,6 +10,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import coil.compose.AsyncImage
+import com.kkfishing.app.core.UrlUnggahan
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -56,6 +68,24 @@ fun TransaksiScreen(
     var dariFilter by remember { mutableStateOf("") }
     var sampaiFilter by remember { mutableStateOf("") }
     var showDialog by remember { mutableStateOf(false) }
+
+    // Photo Picker untuk bukti bayar (tanpa permission tambahan).
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var targetBukti by remember { mutableStateOf<Int?>(null) }
+    val pemilihBukti = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val id = targetBukti
+        targetBukti = null
+        if (uri != null && id != null) {
+            val tipe = context.contentResolver.getType(uri) ?: "image/jpeg"
+            scope.launch {
+                val bytes = withContext(Dispatchers.IO) {
+                    runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
+                }
+                viewModel.unggahBukti(id, bytes, tipe)
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -165,10 +195,33 @@ fun TransaksiScreen(
                                 Text("Metode: ${t.metodeBayar} · Status: ${t.status}")
                                 Text("Total: Rp ${t.totalBayar}")
                                 Text("Dibayar pada: ${t.dibayarPada ?: "-"}")
-                                if (t.status != "LUNAS") {
+
+                                // Bukti bayar (hanya relevan untuk TRANSFER)
+                                val urlBukti = UrlUnggahan.penuh(t.buktiBayar)
+                                if (urlBukti != null) {
                                     Spacer(modifier = Modifier.height(8.dp))
-                                    OutlinedButton(onClick = { viewModel.tandaiLunas(t.id) }) {
-                                        Text("Tandai Lunas")
+                                    AsyncImage(
+                                        model = urlBukti,
+                                        contentDescription = "Bukti bayar ${t.kode ?: t.id}",
+                                        modifier = Modifier.size(96.dp),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (t.metodeBayar == "TRANSFER") {
+                                        OutlinedButton(onClick = {
+                                            targetBukti = t.id
+                                            pemilihBukti.launch(
+                                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                            )
+                                        }) { Text(if (t.buktiBayar == null) "Unggah Bukti" else "Ganti Bukti") }
+                                    }
+                                    if (t.status != "LUNAS") {
+                                        OutlinedButton(onClick = { viewModel.tandaiLunas(t.id) }) {
+                                            Text("Tandai Lunas")
+                                        }
                                     }
                                 }
                             }
