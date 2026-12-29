@@ -97,6 +97,7 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 28 | Jam operasional KILOAN (jam buka/tutup) + kuota sesi + booking memakai endpoint ketersediaan (sisa kuota, sesi penuh/lewat dinonaktifkan), jam kedatangan kiloan opsional | BELUM DIBUILD (verifikasi statis) |
 | 29 | Data usaha final: harga SESI per sesi (Rp100.000) vs KILOAN per kg (Rp35.000), format rupiah Indonesia di semua layar, dialog Booking Baru final (sesi + sisa kuota, ringkasan harga) | BELUM DIBUILD (verifikasi statis) |
 | 30 | Fase 5: logout mencabut refresh token di server (`POST /api/auth/logout`) + checklist uji menyeluruh | BELUM DIBUILD (verifikasi statis) |
+| 31 | Review Fase 5: input **berat (kg)** pada form transaksi admin untuk booking kiloan, kolom **pencarian booking** (kode/kolam/customer), input **nomor lapak** saat buat pesanan, tampilan nama kolam & customer di daftar booking | BELUM DIBUILD (verifikasi statis) |
 
 > Backend test lolos (208 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
 > build & uji di Android Studio wajib dilakukan sebelum demo.
@@ -246,6 +247,26 @@ Semua tanggal/jam sekarang dipilih lewat dialog, tidak diketik manual:
    - Muncul snackbar di bawah: "Nasi Goreng berhasil ditambahkan ke keranjang".
    - Label tombol kanan atas berubah jadi "Keranjang (1)", "Keranjang (2)", dst.
    - Produk stok 0 → tombol "Habis" dan tidak bisa ditekan.
+
+## Checklist Uji Manual Fase 5 lanjutan (wajib di Android Studio)
+
+Status: **BELUM DIBUILD** — verifikasi statis saja.
+
+1. **Transaksi kiloan (admin)** — Transaksi → "Catat Transaksi" → pilih BOOKING → isi ID booking kolam kiloan
+   (Ikan Mas Kiloan) → isi **Berat (kg)**, mis. `2` → Simpan. Pesan harus menampilkan
+   "Transaksi TRXxxx tercatat (Rp70.000 · berat 2.0 kg)". Isi berat `0` atau kosongkan → server menolak
+   dengan pesan jelas (bukan crash). Booking SESI + isi berat → ditolak 400.
+2. **Pencarian booking** — layar Booking: ketik kode booking (`KF…`) → daftar menyempit; admin bisa mencari
+   nama customer; customer mencari kode milik orang lain → daftar kosong (bukan data orang lain).
+   Kartu booking menampilkan nama kolam (dan nama customer untuk admin).
+3. **Nomor lapak** — Kantin → Keranjang → "Buat Pesanan" → isi ID booking, ID kolam, **Nomor Lapak** (mis. 3)
+   → Simpan. Kosongkan nomor lapak → tombol Simpan non-aktif. Isi 999 → server menolak
+   "nomorLapak harus bilangan bulat 1-<kapasitas>".
+4. **Refresh token** — set `JWT_EXPIRES_IN=1m` di `.env` backend, restart, login di emulator, tunggu > 1 menit,
+   lalu buka Booking/Dashboard: aplikasi harus tetap bekerja **tanpa login ulang**. Hapus baris
+   `refresh_tokens` user di DB lalu ulangi → aplikasi kembali ke Login tanpa crash.
+5. **Regresi** — login 3 role, booking SESI/KILOAN, kantin, pesanan kasir, transaksi + bukti, dashboard, profil,
+   akun staf, kelola kolam + sesi.
 
 ## Checklist Uji Manual Fase 5 (wajib di Android Studio)
 
