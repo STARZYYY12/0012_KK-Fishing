@@ -57,11 +57,14 @@ fun BookingScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pesan by viewModel.pesan.collectAsStateWithLifecycle()
     val daftarKolam by viewModel.kolam.collectAsStateWithLifecycle()
-    val kataKunci by viewModel.kataKunci.collectAsStateWithLifecycle()
     val admin = Session.currentUser?.role == "ADMIN"
     AutoHapusPesan(pesan, viewModel::bersihkanPesan)
 
     var showForm by remember { mutableStateOf(false) }
+
+    // Teks pencarian dikelola sebagai state lokal (ViewHoldernya di ViewModel lewat cari()),
+    // karena nilai dari collectAsStateWithLifecycle bersifat val dan tidak bisa di-assign.
+    var kataKunciTeks by remember { mutableStateOf("") }
 
     // Data form (dipakai tombol "Booking Baru")
     var kolamTerpilih by remember { mutableStateOf<Int?>(null) }
@@ -98,8 +101,11 @@ fun BookingScreen(
 
             // Pencarian booking: kode booking, nama kolam, dan (admin) nama customer.
             OutlinedTextField(
-                value = kataKunci,
-                onValueChange = { kataKunci = it; viewModel.cari(it) },
+                value = kataKunciTeks,
+                onValueChange = { teks ->
+                    kataKunciTeks = teks
+                    viewModel.cari(teks)
+                },
                 label = {
                     Text(
                         if (admin) "Cari kode booking / nama kolam / nama customer"
