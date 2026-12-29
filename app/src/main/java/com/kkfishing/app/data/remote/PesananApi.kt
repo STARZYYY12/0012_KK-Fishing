@@ -8,10 +8,12 @@ import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 
-// userId tidak dikirim: identitas diambil server dari token (RBAC).
+// kolamId tetap dikirim untuk pemeriksaan silang, tetapi server menurunkannya dari booking.
+// nomorLapak wajib (1..kapasitas kolam booking).
 data class CreatePesananRequest(
     val bookingId: Int,
     val kolamId: Int,
+    val nomorLapak: Int,
     val itemIds: List<Int>
 )
 

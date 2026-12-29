@@ -6,6 +6,8 @@ data class Pesanan(
     val bookingId: Int,
     val kolamId: Int,
     val userId: Int,
+    // Lapak pengantaran (1..kapasitas kolam booking).
+    val nomorLapak: Int? = null,
     val status: String,
     val totalHarga: Double
 )

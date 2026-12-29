@@ -125,6 +125,7 @@ fun KeranjangScreen(
     if (showDialog) {
         var bookingId by remember { mutableStateOf("") }
         var kolamId by remember { mutableStateOf("") }
+        var nomorLapak by remember { mutableStateOf("") }
 
         AlertDialog(
             onDismissRequest = { showDialog = false },
@@ -151,17 +152,27 @@ fun KeranjangScreen(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    // Nomor lapak = target pengantaran kasir (1..kapasitas kolam booking).
+                    OutlinedTextField(
+                        value = nomorLapak,
+                        onValueChange = { nomorLapak = it.filter { c -> c.isDigit() } },
+                        label = { Text("Nomor Lapak (1..kapasitas kolam)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
                 }
             },
             confirmButton = {
                 TextButton(
-                    enabled = bookingId.isNotBlank() && kolamId.isNotBlank(),
+                    enabled = bookingId.isNotBlank() && kolamId.isNotBlank() && nomorLapak.isNotBlank(),
                     onClick = {
                         val b = bookingId.toIntOrNull()
                         val k = kolamId.toIntOrNull()
-                        if (b != null && k != null) {
+                        val l = nomorLapak.toIntOrNull()
+                        if (b != null && k != null && l != null) {
                             showDialog = false
-                            viewModel.buatPesanan(b, k)
+                            viewModel.buatPesanan(b, k, l)
                         }
                     }
                 ) { Text("Simpan") }

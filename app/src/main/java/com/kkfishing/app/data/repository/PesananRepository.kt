@@ -13,8 +13,8 @@ class PesananRepository(private val api: PesananApi) {
 
     suspend fun getPesanan(id: Int): Pesanan = api.getPesanan(id).ambilData()
 
-    suspend fun createFromCart(bookingId: Int, kolamId: Int, itemIds: List<Int>): Pesanan =
-        api.createFromCart(CreatePesananRequest(bookingId, kolamId, itemIds)).ambilData()
+    suspend fun createFromCart(bookingId: Int, kolamId: Int, nomorLapak: Int, itemIds: List<Int>): Pesanan =
+        api.createFromCart(CreatePesananRequest(bookingId, kolamId, nomorLapak, itemIds)).ambilData()
 
     suspend fun updateStatus(id: Int, status: String): Pesanan =
         api.updateStatus(id, UpdateStatusRequest(status)).ambilData()

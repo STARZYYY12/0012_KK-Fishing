@@ -91,13 +91,18 @@ class KeranjangViewModel(
     }
 
     // Buat pesanan dari seluruh item keranjang (butuh booking DISETUJUI/BERLANGSUNG).
-    fun buatPesanan(bookingId: Int, kolamId: Int) {
+    // nomorLapak wajib: target pengantaran 1..kapasitas kolam (divalidasi server).
+    fun buatPesanan(bookingId: Int, kolamId: Int, nomorLapak: Int) {
+        if (nomorLapak < 1) {
+            _pesan.value = "Nomor lapak harus lebih besar dari 0"
+            return
+        }
         val isi = (_state.value as? UiState.Success)?.data ?: return
         val itemIds = isi.baris.map { it.item.id }
         if (itemIds.isEmpty()) return
         viewModelScope.launch {
             try {
-                val pesanan = pesananRepository.createFromCart(bookingId, kolamId, itemIds)
+                val pesanan = pesananRepository.createFromCart(bookingId, kolamId, nomorLapak, itemIds)
                 _pesananDibuat.value = pesanan.id
                 muat()
             } catch (e: Exception) {
