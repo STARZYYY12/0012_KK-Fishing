@@ -22,6 +22,7 @@ import com.kkfishing.app.data.repository.KolamRepository
 import com.kkfishing.app.data.repository.LaporanRepository
 import com.kkfishing.app.data.repository.PesananRepository
 import com.kkfishing.app.data.repository.ProdukRepository
+import com.kkfishing.app.data.repository.ProfileRepository
 import com.kkfishing.app.data.repository.StafRepository
 import com.kkfishing.app.data.repository.TransaksiRepository
 
@@ -55,4 +56,5 @@ object ServiceLocator {
     val kolamRepository: KolamRepository by lazy { KolamRepository(kolamApi) }
     val stafRepository: StafRepository by lazy { StafRepository(stafApi) }
     val laporanRepository: LaporanRepository by lazy { LaporanRepository(laporanApi) }
+    val profileRepository: ProfileRepository by lazy { ProfileRepository(profileApi) }
 }
