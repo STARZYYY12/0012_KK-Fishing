@@ -6,8 +6,10 @@ import com.kkfishing.app.core.ServiceLocator
 import com.kkfishing.app.data.local.Session
 import com.kkfishing.app.data.model.Booking
 import com.kkfishing.app.data.model.Kolam
+import com.kkfishing.app.data.model.SesiKolam
 import com.kkfishing.app.data.repository.BookingRepository
 import com.kkfishing.app.data.repository.KolamRepository
+import com.kkfishing.app.data.repository.SesiRepository
 import com.kkfishing.app.ui.UiState
 import com.kkfishing.app.ui.pesanRamah
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +25,8 @@ data class BookingUi(
 
 class BookingViewModel(
     private val bookingRepository: BookingRepository = ServiceLocator.bookingRepository,
-    private val kolamRepository: KolamRepository = ServiceLocator.kolamRepository
+    private val kolamRepository: KolamRepository = ServiceLocator.kolamRepository,
+    private val sesiRepository: SesiRepository = ServiceLocator.sesiRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<UiState<BookingUi>>(UiState.Loading)
@@ -36,6 +39,10 @@ class BookingViewModel(
     // tetap harus bisa melihat & memilih kolam di form Booking Baru.
     private val _kolam = MutableStateFlow<List<Kolam>>(emptyList())
     val kolam: StateFlow<List<Kolam>> = _kolam.asStateFlow()
+
+    // Jadwal sesi kolam yang sedang dipilih di form booking (diisi admin).
+    private val _sesi = MutableStateFlow<List<SesiKolam>>(emptyList())
+    val sesi: StateFlow<List<SesiKolam>> = _sesi.asStateFlow()
 
     private val polajam = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
 
@@ -62,8 +69,20 @@ class BookingViewModel(
         }
     }
 
+    // Muat jadwal sesi kolam yang dipilih (kolam SESI bisa punya 2 sesi per hari).
+    fun muatSesi(kolamId: Int) {
+        _sesi.value = emptyList()
+        if (kolamId <= 0) return
+        viewModelScope.launch {
+            runCatching { sesiRepository.getSesi(kolamId) }
+                .onSuccess { daftar -> _sesi.value = daftar }
+        }
+    }
+
     // Validasi format jam dilakukan di sini juga (server menolak selain HH:MM).
-    fun buatBooking(kolamId: Int, tanggal: String, jamMulai: String, jamSelesai: String) {
+    // sesiId != null -> jam diambil dari sesi (admin yang menentukan).
+    // sesiId == null -> jam manual (kolam lama / kolam kiloan cukup jam mulai).
+    fun buatBooking(kolamId: Int, tanggal: String, sesiId: Int?, jamMulai: String, jamSelesai: String) {
         if (kolamId <= 0) {
             _pesan.value = "Pilih kolam terlebih dahulu"
             return
@@ -72,18 +91,41 @@ class BookingViewModel(
             _pesan.value = "Tanggal harus format YYYY-MM-DD"
             return
         }
-        if (!polajam.matches(jamMulai) || !polajam.matches(jamSelesai)) {
-            _pesan.value = "Jam harus format HH:MM, contoh 10:00"
-            return
-        }
-        if (jamSelesai <= jamMulai) {
-            _pesan.value = "Jam selesai harus lebih besar dari jam mulai"
-            return
+        if (sesiId == null) {
+            if (jamMulai.isBlank()) {
+                _pesan.value = "Isi jam mulai (atau pilih sesi bila kolam punya jadwal)"
+                return
+            }
+            if (!polajam.matches(jamMulai)) {
+                _pesan.value = "Jam harus format HH:MM, contoh 10:00"
+                return
+            }
+            if (jamSelesai.isNotBlank()) {
+                if (!polajam.matches(jamSelesai)) {
+                    _pesan.value = "Jam harus format HH:MM, contoh 10:00"
+                    return
+                }
+                if (jamSelesai <= jamMulai) {
+                    _pesan.value = "Jam selesai harus lebih besar dari jam mulai"
+                    return
+                }
+            }
         }
         viewModelScope.launch {
             try {
-                val hasil = bookingRepository.createBooking(kolamId, tanggal, jamMulai, jamSelesai)
-                _pesan.value = "Booking dibuat (total Rp ${hasil.totalHarga}). Tunggu persetujuan admin."
+                val hasil = bookingRepository.createBooking(
+                    kolamId = kolamId,
+                    tanggal = tanggal,
+                    sesiId = sesiId,
+                    jamMulai = jamMulai.ifBlank { null },
+                    jamSelesai = jamSelesai.ifBlank { null }
+                )
+                val infoTotal = if (hasil.totalHarga > 0) {
+                    "total Rp ${hasil.totalHarga}"
+                } else {
+                    "tanpa biaya sewa, bayar per kg di kasir"
+                }
+                _pesan.value = "Booking dibuat ($infoTotal). Tunggu persetujuan admin."
                 muat()
             } catch (e: Exception) {
                 _pesan.value = e.pesanRamah()

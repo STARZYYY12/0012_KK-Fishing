@@ -8,12 +8,16 @@ import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 
-// totalHarga TIDAK dikirim: server menghitung tarif kolam x durasi.
+// totalHarga TIDAK dikirim: server yang menghitung.
+// - kolam SESI dengan jadwal  -> kirim sesiId saja (jam diambil dari sesi)
+// - kolam SESI tanpa jadwal   -> kirim jamMulai & jamSelesai (perilaku lama)
+// - kolam KILOAN              -> kirim jamMulai saja (total sewa 0, bayar per kg)
 data class CreateBookingRequest(
     val kolamId: Int,
     val tanggal: String,
-    val jamMulai: String,
-    val jamSelesai: String
+    val sesiId: Int? = null,
+    val jamMulai: String? = null,
+    val jamSelesai: String? = null
 )
 
 data class UpdateBookingStatusRequest(val status: String)

@@ -11,9 +11,16 @@ class BookingRepository(private val api: BookingApi) {
 
     suspend fun getBookings(): List<Booking> = api.getBookings().ambilList()
 
-    // jamMulai/jamSelesai harus format HH:MM (dipakai server untuk hitung durasi).
-    suspend fun createBooking(kolamId: Int, tanggal: String, jamMulai: String, jamSelesai: String): Booking =
-        api.createBooking(CreateBookingRequest(kolamId, tanggal, jamMulai, jamSelesai)).ambilData()
+    // kolam SESI berjadwal: cukup sesiId. kolam SESI lama: jamMulai+jamSelesai.
+    // kolam KILOAN: jamMulai saja (jam selesai diisi server, total sewa 0).
+    suspend fun createBooking(
+        kolamId: Int,
+        tanggal: String,
+        sesiId: Int? = null,
+        jamMulai: String? = null,
+        jamSelesai: String? = null
+    ): Booking =
+        api.createBooking(CreateBookingRequest(kolamId, tanggal, sesiId, jamMulai, jamSelesai)).ambilData()
 
     suspend fun updateStatus(id: Int, status: String): Booking =
         api.updateStatus(id, UpdateBookingStatusRequest(status)).ambilData()

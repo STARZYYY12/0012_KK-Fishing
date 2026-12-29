@@ -7,6 +7,8 @@ data class Booking(
     val userId: Int,
     val kolamId: Int,
     val tanggal: String,
+    // Sesi yang dipakai bila kolam memakai jadwal sesi (null untuk kolam kiloan/data lama).
+    val sesiId: Int? = null,
     val jamMulai: String? = null,
     val jamSelesai: String? = null,
     val status: String,
