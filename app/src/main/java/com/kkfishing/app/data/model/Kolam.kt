@@ -12,5 +12,7 @@ data class Kolam(
     val harga: Double = 0.0,
     // Durasi standar satu sesi sewa (jam). Dipakai untuk mengisi jam selesai booking.
     val durasiJam: Int = 1,
+    // SESI = jadwal sesi tetap dari admin; KILOAN = buka terus, bayar per kg.
+    val sistem: String = "SESI",
     val status: String = "TERSEDIA"
 )

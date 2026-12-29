@@ -12,6 +12,10 @@ sealed class Screen(val route: String) {
     object Transaksi : Screen("transaksi")
     object Booking : Screen("booking")
     object Kolam : Screen("kolam")
+    // Jadwal sesi per kolam: route memakai argumen kolamId.
+    object Sesi : Screen("sesi/{kolamId}") {
+        fun route(kolamId: Int): String = "sesi/$kolamId"
+    }
     object Staf : Screen("staf")
     object Dashboard : Screen("dashboard")
     object Produk : Screen("produk")

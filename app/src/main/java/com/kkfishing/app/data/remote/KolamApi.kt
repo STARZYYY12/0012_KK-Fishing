@@ -18,6 +18,8 @@ data class KolamRequest(
     val kapasitas: Int = 0,
     val harga: Double = 0.0,
     val durasiJam: Int = 1,
+    // SESI = jadwal sesi dari admin; KILOAN = buka terus, harga per kg.
+    val sistem: String = "SESI",
     val status: String? = null
 )
 

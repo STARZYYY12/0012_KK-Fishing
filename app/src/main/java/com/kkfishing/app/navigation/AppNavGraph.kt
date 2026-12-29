@@ -8,8 +8,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.kkfishing.app.data.local.AuthEvents
 import com.kkfishing.app.data.local.Session
 import com.kkfishing.app.presentation.auth.LoginScreen
@@ -26,6 +28,7 @@ import com.kkfishing.app.presentation.kolam.KolamScreen
 import com.kkfishing.app.presentation.order.OrderScreen
 import com.kkfishing.app.presentation.produk.ProdukScreen
 import com.kkfishing.app.presentation.profil.ProfilScreen
+import com.kkfishing.app.presentation.kolam.SesiScreen
 import com.kkfishing.app.presentation.staf.StafScreen
 import com.kkfishing.app.presentation.transaksi.TransaksiScreen
 
@@ -150,7 +153,20 @@ fun AppNavGraph(
         }
 
         composable(Screen.Kolam.route) {
-            KolamScreen(onBack = { navController.popBackStack() })
+            KolamScreen(
+                onBack = { navController.popBackStack() },
+                onAturSesi = { kolamId -> navController.navigate(Screen.Sesi.route(kolamId)) }
+            )
+        }
+
+        composable(
+            route = Screen.Sesi.route,
+            arguments = listOf(navArgument("kolamId") { type = NavType.IntType })
+        ) { entry ->
+            SesiScreen(
+                kolamId = entry.arguments?.getInt("kolamId") ?: 0,
+                onBack = { navController.popBackStack() }
+            )
         }
 
         composable(Screen.Staf.route) {

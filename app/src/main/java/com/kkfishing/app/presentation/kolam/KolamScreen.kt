@@ -45,6 +45,7 @@ import com.kkfishing.app.ui.components.WhenState
 @Composable
 fun KolamScreen(
     onBack: () -> Unit,
+    onAturSesi: (Int) -> Unit,
     viewModel: KolamViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -93,8 +94,16 @@ fun KolamScreen(
                                 Text("Jenis pemancingan: ${k.jenisIkan ?: "-"}")
                                 Text("Jumlah lapak: ${k.kapasitas} lapak")
                                 Text(
-                                    if (k.harga > 0) "Tarif: Rp ${k.harga}/jam · ${k.durasiJam} jam per sesi"
-                                    else "Tarif BELUM diset (customer tidak bisa booking)",
+                                    if (k.sistem == "KILOAN") "Sistem: KILOAN (buka terus, bayar per kg)"
+                                    else "Sistem: SESI (jadwal sesi ditentukan admin)"
+                                )
+                                Text(
+                                    if (k.harga > 0) {
+                                        if (k.sistem == "KILOAN") "Tarif: Rp ${k.harga}/kg"
+                                        else "Tarif: Rp ${k.harga}/jam · ${k.durasiJam} jam per sesi"
+                                    } else {
+                                        "Tarif BELUM diset (customer tidak bisa booking)"
+                                    },
                                     color = if (k.harga > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error
                                 )
                                 Text("Status: ${k.status}")
@@ -104,6 +113,9 @@ fun KolamScreen(
                                         sedangedit = k
                                         showForm = true
                                     }) { Text("Ubah") }
+                                    if (k.sistem == "SESI") {
+                                        OutlinedButton(onClick = { onAturSesi(k.id) }) { Text("Atur Sesi") }
+                                    }
                                     OutlinedButton(onClick = { hapusId = k.id }) { Text("Hapus") }
                                 }
                             }
@@ -122,6 +134,7 @@ fun KolamScreen(
         var kapasitas by remember { mutableStateOf((awal?.kapasitas ?: 0).toString()) }
         var harga by remember { mutableStateOf(awal?.harga?.takeIf { it > 0 }?.toInt()?.toString() ?: "") }
         var durasiJam by remember { mutableStateOf((awal?.durasiJam ?: 1).toString()) }
+        var sistem by remember { mutableStateOf(awal?.sistem ?: "SESI") }
         var status by remember { mutableStateOf(awal?.status ?: "TERSEDIA") }
 
         AlertDialog(
@@ -157,6 +170,22 @@ fun KolamScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
+                    // Sistem kolam menentukan cara booking-nya.
+                    Text("Sistem kolam", style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = sistem == "SESI",
+                            onClick = { sistem = "SESI" },
+                            label = { Text("SESI (jadwal)") }
+                        )
+                        FilterChip(
+                            selected = sistem == "KILOAN",
+                            onClick = { sistem = "KILOAN" },
+                            label = { Text("KILOAN (buka terus)") }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+
                     OutlinedTextField(
                         value = kapasitas,
                         onValueChange = { kapasitas = it.filter { c -> c.isDigit() } },
@@ -168,31 +197,35 @@ fun KolamScreen(
                     OutlinedTextField(
                         value = harga,
                         onValueChange = { harga = it.filter { c -> c.isDigit() } },
-                        label = { Text("Harga sewa per jam (Rp)") },
+                        label = {
+                            Text(if (sistem == "KILOAN") "Harga per kg (Rp)" else "Harga sewa per jam (Rp)")
+                        },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // Berapa jam satu sesi sewa.
-                    Text("Durasi per sesi (jam)", style = MaterialTheme.typography.bodySmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(1, 2, 3, 4).forEach { d ->
-                            FilterChip(
-                                selected = durasiJam == d.toString(),
-                                onClick = { durasiJam = d.toString() },
-                                label = { Text("$d jam") }
-                            )
+                    // Berapa jam satu sesi sewa (hanya untuk kolam sistem SESI).
+                    if (sistem == "SESI") {
+                        Text("Durasi per sesi (jam)", style = MaterialTheme.typography.bodySmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(1, 2, 3, 4).forEach { d ->
+                                FilterChip(
+                                    selected = durasiJam == d.toString(),
+                                    onClick = { durasiJam = d.toString() },
+                                    label = { Text("$d jam") }
+                                )
+                            }
                         }
+                        OutlinedTextField(
+                            value = durasiJam,
+                            onValueChange = { durasiJam = it.filter { c -> c.isDigit() } },
+                            label = { Text("Durasi (1-24 jam)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
                     }
-                    OutlinedTextField(
-                        value = durasiJam,
-                        onValueChange = { durasiJam = it.filter { c -> c.isDigit() } },
-                        label = { Text("Durasi (1-24 jam)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
 
                     Text("Status kolam", style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -206,8 +239,13 @@ fun KolamScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Harga wajib > 0 (server menolak booking bila tarif 0). " +
-                            "Durasi dipakai untuk mengisi jam selesai otomatis saat customer booking.",
+                        if (sistem == "KILOAN") {
+                            "Kolam KILOAN buka terus: customer tidak memilih jam sesi, " +
+                                "pembayaran dihitung per kg saat timbang di kasir."
+                        } else {
+                            "Kolam SESI: atur jamnya lewat tombol \"Atur Sesi\" setelah kolam disimpan. " +
+                                "Harga wajib > 0 dan durasi dipakai untuk mengisi jam selesai otomatis."
+                        },
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -223,6 +261,7 @@ fun KolamScreen(
                         kapasitas = kapasitas.toIntOrNull() ?: 0,
                         harga = harga.toDoubleOrNull() ?: 0.0,
                         durasiJam = durasiJam.toIntOrNull() ?: 1,
+                        sistem = sistem,
                         status = status
                     )
                 }) { Text("Simpan") }

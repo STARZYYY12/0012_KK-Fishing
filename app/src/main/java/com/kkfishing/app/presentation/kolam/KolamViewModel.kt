@@ -47,6 +47,7 @@ class KolamViewModel(
         kapasitas: Int,
         harga: Double,
         durasiJam: Int,
+        sistem: String,
         status: String?
     ) {
         if (nama.isBlank()) {
@@ -65,13 +66,17 @@ class KolamViewModel(
             _pesan.value = "Durasi per sesi harus 1-24 jam"
             return
         }
+        if (sistem != "SESI" && sistem != "KILOAN") {
+            _pesan.value = "Sistem kolam harus SESI atau KILOAN"
+            return
+        }
         viewModelScope.launch {
             try {
                 if (id == null) {
-                    repository.createKolam(nama, kode, jenisIkan, kapasitas, harga, durasiJam, status)
-                    _pesan.value = "Kolam ditambahkan (Rp $harga/jam, $durasiJam jam/sesi)"
+                    repository.createKolam(nama, kode, jenisIkan, kapasitas, harga, durasiJam, sistem, status)
+                    _pesan.value = "Kolam ditambahkan ($sistem, Rp $harga, $durasiJam jam/sesi)"
                 } else {
-                    repository.updateKolam(id, nama, kode, jenisIkan, kapasitas, harga, durasiJam, status)
+                    repository.updateKolam(id, nama, kode, jenisIkan, kapasitas, harga, durasiJam, sistem, status)
                     _pesan.value = "Detail kolam diperbarui"
                 }
                 muat()

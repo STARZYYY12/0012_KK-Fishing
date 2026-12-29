@@ -10,15 +10,15 @@ class KolamRepository(private val api: KolamApi) {
 
     suspend fun getKolam(): List<Kolam> = api.getKolam().ambilList()
 
-    suspend fun createKolam(nama: String, kode: String?, jenisIkan: String?, kapasitas: Int, harga: Double, durasiJam: Int, status: String?): Kolam =
+    suspend fun createKolam(nama: String, kode: String?, jenisIkan: String?, kapasitas: Int, harga: Double, durasiJam: Int, sistem: String, status: String?): Kolam =
         api.createKolam(
-            KolamRequest(kode = kode, nama = nama, jenisIkan = jenisIkan, kapasitas = kapasitas, harga = harga, durasiJam = durasiJam, status = status)
+            KolamRequest(kode = kode, nama = nama, jenisIkan = jenisIkan, kapasitas = kapasitas, harga = harga, durasiJam = durasiJam, sistem = sistem, status = status)
         ).ambilData()
 
-    suspend fun updateKolam(id: Int, nama: String, kode: String?, jenisIkan: String?, kapasitas: Int, harga: Double, durasiJam: Int, status: String?): Kolam =
+    suspend fun updateKolam(id: Int, nama: String, kode: String?, jenisIkan: String?, kapasitas: Int, harga: Double, durasiJam: Int, sistem: String, status: String?): Kolam =
         api.updateKolam(
             id,
-            KolamRequest(kode = kode, nama = nama, jenisIkan = jenisIkan, kapasitas = kapasitas, harga = harga, durasiJam = durasiJam, status = status)
+            KolamRequest(kode = kode, nama = nama, jenisIkan = jenisIkan, kapasitas = kapasitas, harga = harga, durasiJam = durasiJam, sistem = sistem, status = status)
         ).ambilData()
 
     suspend fun deleteKolam(id: Int) {
