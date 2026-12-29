@@ -96,6 +96,7 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 27 | Jadwal sesi mancing dari admin (SESI: Sesi 1 14:00–17:00, Sesi 2 20:00–23:00) + kolam KILOAN buka terus (bayar per kg) | BELUM DIBUILD (verifikasi statis) |
 | 28 | Jam operasional KILOAN (jam buka/tutup) + kuota sesi + booking memakai endpoint ketersediaan (sisa kuota, sesi penuh/lewat dinonaktifkan), jam kedatangan kiloan opsional | BELUM DIBUILD (verifikasi statis) |
 | 29 | Data usaha final: harga SESI per sesi (Rp100.000) vs KILOAN per kg (Rp35.000), format rupiah Indonesia di semua layar, dialog Booking Baru final (sesi + sisa kuota, ringkasan harga) | BELUM DIBUILD (verifikasi statis) |
+| 30 | Fase 5: logout mencabut refresh token di server (`POST /api/auth/logout`) + checklist uji menyeluruh | BELUM DIBUILD (verifikasi statis) |
 
 > Backend test lolos (208 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
 > build & uji di Android Studio wajib dilakukan sebelum demo.
@@ -245,6 +246,21 @@ Semua tanggal/jam sekarang dipilih lewat dialog, tidak diketik manual:
    - Muncul snackbar di bawah: "Nasi Goreng berhasil ditambahkan ke keranjang".
    - Label tombol kanan atas berubah jadi "Keranjang (1)", "Keranjang (2)", dst.
    - Produk stok 0 → tombol "Habis" dan tidak bisa ditekan.
+
+## Checklist Uji Manual Fase 5 (wajib di Android Studio)
+
+Status: **BELUM DIBUILD** — semua perubahan Fase 5 di sisi Android hanya diverifikasi statis.
+
+1. **Build** `./gradlew assembleDebug` (atau Run di Android Studio). Backend jalan di `localhost:3000`, emulator memakai `http://10.0.2.2:3000/`.
+2. **Logout mencabut token** — login → Profil → Logout. Di backend:
+   `SELECT count(*) FROM refresh_tokens WHERE user_id = <id user>;` → harus berkurang/0.
+   Lalu coba refresh token lama lewat Postman (`POST /api/auth/refresh`) → harus **401**.
+3. **Keranjang hanya milik sendiri** — login 2 akun customer di 2 emulator/perangkat berbeda:
+   keranjang A tidak muncul di B; admin/kasir tidak punya akses keranjang (403).
+4. **Alur status booking** — admin: setujui booking (DISETUJUI) → BERLANGSUNG → SELESAI.
+   Tombol yang mencoba lompat status (mis. langsung SELESAI dari PENDING) harus menampilkan pesan error dari server, bukan sukses diam-diam.
+5. **404 bukan 403** — panggil endpoint ngawur dari Postman (`GET /api/tidak-ada`) → 404, bukan "Akses ditolak".
+6. **Semua layar tetap jalan** (regresi manual): login 3 role, booking SESI & KILOAN, kantin + keranjang, pesanan kasir, transaksi + bukti bayar, dashboard/laporan, profil, akun staf, kelola kolam + sesi.
 
 ## Checklist Uji Manual Fase 4 (wajib di Android Studio)
 
