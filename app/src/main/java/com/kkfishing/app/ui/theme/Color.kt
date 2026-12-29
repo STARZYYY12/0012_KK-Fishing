@@ -2,54 +2,68 @@ package com.kkfishing.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+// Palet mengikuti referensi desain dashboard: netral terang (putih/slate) dengan
+// aksen teal untuk elemen interaktif, plus warna semantik untuk status lapak.
+
 // ===== Light =====
-val OceanBlue = Color(0xFF006A8E)
-val OnOceanBlue = Color(0xFFFFFFFF)
-val OceanBlueContainer = Color(0xFFC3E8FF)
-val OnOceanBlueContainer = Color(0xFF001E2C)
+val TealPrimary = Color(0xFF0D9488)
+val OnTealPrimary = Color(0xFFFFFFFF)
+val TealPrimaryContainer = Color(0xFFCCFBF1)
+val OnTealPrimaryContainer = Color(0xFF134E4A)
 
-val SunsetOrange = Color(0xFFB4530B)
-val OnSunsetOrange = Color(0xFFFFFFFF)
-val SunsetOrangeContainer = Color(0xFFFFDCC4)
-val OnSunsetOrangeContainer = Color(0xFF301400)
+// Aksen hangat (oranye senja) untuk aksi sekunder / badge.
+val SunsetAmber = Color(0xFFF59E0B)
+val OnSunsetAmber = Color(0xFF3B2600)
+val SunsetAmberContainer = Color(0xFFFEF3C7)
+val OnSunsetAmberContainer = Color(0xFF78350F)
 
-val ReedGreen = Color(0xFF3F6837)
-val OnReedGreen = Color(0xFFFFFFFF)
-val ReedGreenContainer = Color(0xFFC0F0B1)
-val OnReedGreenContainer = Color(0xFF002201)
+// Hijau rumput: status tersedia / berhasil.
+val GrassGreen = Color(0xFF22C55E)
+val OnGrassGreen = Color(0xFF052E16)
+val GrassGreenContainer = Color(0xFFF0FDF4)
+val OnGrassGreenContainer = Color(0xFF14532D)
 
-val LightBackground = Color(0xFFF6FAFD)
-val LightSurface = Color(0xFFF6FAFD)
-val LightOnSurface = Color(0xFF171C1F)
-val LightSurfaceVariant = Color(0xFFDCE4E9)
-val LightOnSurfaceVariant = Color(0xFF40484C)
-val LightOutline = Color(0xFF70787D)
+// Netral terang
+val LightBackground = Color(0xFFF8FAFC)
+val LightSurface = Color(0xFFFFFFFF)
+val LightOnSurface = Color(0xFF0F172A)
+val LightSurfaceVariant = Color(0xFFF1F5F9)
+val LightOnSurfaceVariant = Color(0xFF64748B)
+val LightOutline = Color(0xFFE2E8F0)
 
-val ErrorRed = Color(0xFFBA1A1A)
+val ErrorRed = Color(0xFFEF4444)
 val OnErrorRed = Color(0xFFFFFFFF)
+val ErrorRedContainer = Color(0xFFFEE2E2)
+val OnErrorRedContainer = Color(0xFF7F1D1D)
+
+// Warna status tambahan (booking / perbaikan) untuk chip & penanda.
+val BookingBlue = Color(0xFF2563EB)
+val MaintenanceSlate = Color(0xFF64748B)
 
 // ===== Dark =====
-val OceanBluePale = Color(0xFF7AD1FF)
-val OnOceanBluePale = Color(0xFF00344A)
-val OceanBlueDarkContainer = Color(0xFF004D69)
-val OnOceanBlueDarkContainer = Color(0xFFC3E8FF)
+val TealPrimaryDark = Color(0xFF2DD4BF)
+val OnTealPrimaryDark = Color(0xFF042F2E)
+val TealPrimaryContainerDark = Color(0xFF115E59)
+val OnTealPrimaryContainerDark = Color(0xFFCCFBF1)
 
-val SunsetOrangePale = Color(0xFFFFB783)
-val OnSunsetOrangePale = Color(0xFF4F2500)
-val SunsetOrangeDarkContainer = Color(0xFF8A3F00)
-val OnSunsetOrangeDarkContainer = Color(0xFFFFDCC4)
+val SunsetAmberDark = Color(0xFFFBBF24)
+val OnSunsetAmberDark = Color(0xFF422006)
+val SunsetAmberContainerDark = Color(0xFF78350F)
+val OnSunsetAmberContainerDark = Color(0xFFFEF3C7)
 
-val ReedGreenPale = Color(0xFFA5D397)
-val OnReedGreenPale = Color(0xFF0A390C)
-val ReedGreenDarkContainer = Color(0xFF265020)
-val OnReedGreenDarkContainer = Color(0xFFC0F0B1)
+val GrassGreenDark = Color(0xFF4ADE80)
+val OnGrassGreenDark = Color(0xFF052E16)
+val GrassGreenContainerDark = Color(0xFF14532D)
+val OnGrassGreenContainerDark = Color(0xFFDCFCE7)
 
-val DarkBackground = Color(0xFF0F1417)
-val DarkSurface = Color(0xFF0F1417)
-val DarkOnSurface = Color(0xFFDFE3E7)
-val DarkSurfaceVariant = Color(0xFF40484C)
-val DarkOnSurfaceVariant = Color(0xFFC0C8CD)
-val DarkOutline = Color(0xFF8A9297)
+val DarkBackground = Color(0xFF0F172A)
+val DarkSurface = Color(0xFF152033)
+val DarkOnSurface = Color(0xFFE2E8F0)
+val DarkSurfaceVariant = Color(0xFF1E293B)
+val DarkOnSurfaceVariant = Color(0xFF94A3B8)
+val DarkOutline = Color(0xFF334155)
 
-val ErrorRedPale = Color(0xFFFFB4AB)
-val OnErrorRedPale = Color(0xFF690005)
+val ErrorRedDark = Color(0xFFF87171)
+val OnErrorRedDark = Color(0xFF450A0A)
+val ErrorRedContainerDark = Color(0xFF7F1D1D)
+val OnErrorRedContainerDark = Color(0xFFFEE2E2)
