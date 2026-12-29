@@ -5,7 +5,7 @@ sealed class Screen(val route: String) {
     object Login : Screen("login")
     object Register : Screen("register")
     object Home : Screen("home")
-    object Canteen : Screen("canteen")
+    object Canteen : Screen("kantin") // tampil sebagai "Kantin"
     object Keranjang : Screen("keranjang")
     object Orders : Screen("orders")
     object Cashier : Screen("cashier")

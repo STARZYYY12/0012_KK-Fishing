@@ -42,7 +42,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kkfishing.app.ui.components.WhenState
 import com.kkfishing.app.ui.Rupiah
 
-// Canteen: daftar produk + tambah ke keranjang. Data lewat CanteenViewModel (MVVM).
+// Kantin: daftar produk + tambah ke keranjang. Data lewat CanteenViewModel (MVVM).
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CanteenScreen(
@@ -73,7 +73,7 @@ fun CanteenScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("Canteen") },
+                title = { Text("Kantin") },
                 navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
                 actions = {
                     TextButton(onClick = {

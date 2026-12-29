@@ -89,7 +89,7 @@ fun HomeScreen(
 
             if (isCustomer) {
                 Menu("Booking Kolam", onBookingClick)
-                Menu("Canteen", onCanteenClick)
+                Menu("Kantin", onCanteenClick)
                 Menu("Pesanan Saya", onOrdersClick)
             }
 
@@ -103,7 +103,7 @@ fun HomeScreen(
                 Menu("Booking Kolam (setujui)", onBookingClick)
                 Menu("Kelola Kolam & Tarif", onKolamClick)
                 Menu("Akun Staf", onStafClick)
-                Menu("Canteen", onCanteenClick)
+                Menu("Kantin", onCanteenClick)
                 Menu("Daftar Pesanan", onOrdersClick)
                 Menu("Pesanan Masuk (Kasir)", onCashierClick)
                 Menu("Transaksi", onTransaksiClick)
