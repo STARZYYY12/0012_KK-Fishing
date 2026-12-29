@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kkfishing.app.data.model.Kolam
 import com.kkfishing.app.ui.components.AutoHapusPesan
+import com.kkfishing.app.ui.components.JamField
 import com.kkfishing.app.ui.components.PesanBar
 import com.kkfishing.app.ui.components.WhenState
 
@@ -107,6 +108,9 @@ fun KolamScreen(
                                     color = if (k.harga > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error
                                 )
                                 Text("Status: ${k.status}")
+                                if (k.sistem == "KILOAN" && k.jamBuka != null && k.jamTutup != null) {
+                                    Text("Jam operasional: ${k.jamBuka.take(5)} - ${k.jamTutup.take(5)}")
+                                }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OutlinedButton(onClick = {
@@ -135,6 +139,8 @@ fun KolamScreen(
         var harga by remember { mutableStateOf(awal?.harga?.takeIf { it > 0 }?.toInt()?.toString() ?: "") }
         var durasiJam by remember { mutableStateOf((awal?.durasiJam ?: 1).toString()) }
         var sistem by remember { mutableStateOf(awal?.sistem ?: "SESI") }
+        var jamBuka by remember { mutableStateOf(awal?.jamBuka?.take(5) ?: "08:00") }
+        var jamTutup by remember { mutableStateOf(awal?.jamTutup?.take(5) ?: "23:00") }
         var status by remember { mutableStateOf(awal?.status ?: "TERSEDIA") }
 
         AlertDialog(
@@ -185,6 +191,28 @@ fun KolamScreen(
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
+
+                    // Jam operasional hanya untuk kolam KILOAN (SESI memakai jam sesi).
+                    if (sistem == "KILOAN") {
+                        Text("Jam operasional (WIB)", style = MaterialTheme.typography.bodySmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            JamField(
+                                label = "Jam buka",
+                                jam = jamBuka,
+                                onJam = { jamBuka = it },
+                                jamAwal = 8 to 0,
+                                modifier = Modifier.weight(1f)
+                            )
+                            JamField(
+                                label = "Jam tutup",
+                                jam = jamTutup,
+                                onJam = { jamTutup = it },
+                                jamAwal = 23 to 0,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
 
                     OutlinedTextField(
                         value = kapasitas,
@@ -262,6 +290,8 @@ fun KolamScreen(
                         harga = harga.toDoubleOrNull() ?: 0.0,
                         durasiJam = durasiJam.toIntOrNull() ?: 1,
                         sistem = sistem,
+                        jamBuka = if (sistem == "KILOAN") jamBuka else null,
+                        jamTutup = if (sistem == "KILOAN") jamTutup else null,
                         status = status
                     )
                 }) { Text("Simpan") }

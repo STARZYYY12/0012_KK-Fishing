@@ -14,5 +14,8 @@ data class Kolam(
     val durasiJam: Int = 1,
     // SESI = jadwal sesi tetap dari admin; KILOAN = buka terus, bayar per kg.
     val sistem: String = "SESI",
+    // Jam operasional (hanya kolam KILOAN; null untuk SESI).
+    val jamBuka: String? = null,
+    val jamTutup: String? = null,
     val status: String = "TERSEDIA"
 )

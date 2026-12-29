@@ -11,6 +11,7 @@ import retrofit2.http.Path
 
 // harga = tarif sewa per jam (wajib > 0 agar booking bisa dibuat).
 // durasiJam = durasi standar satu sesi (1-24 jam).
+// jamBuka/jamTutup = jam operasional, wajib untuk KILOAN dan null untuk SESI.
 data class KolamRequest(
     val kode: String? = null,
     val nama: String,
@@ -20,6 +21,8 @@ data class KolamRequest(
     val durasiJam: Int = 1,
     // SESI = jadwal sesi dari admin; KILOAN = buka terus, harga per kg.
     val sistem: String = "SESI",
+    val jamBuka: String? = null,
+    val jamTutup: String? = null,
     val status: String? = null
 )
 

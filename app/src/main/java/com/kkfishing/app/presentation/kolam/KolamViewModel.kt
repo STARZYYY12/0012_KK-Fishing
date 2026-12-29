@@ -48,6 +48,8 @@ class KolamViewModel(
         harga: Double,
         durasiJam: Int,
         sistem: String,
+        jamBuka: String?,
+        jamTutup: String?,
         status: String?
     ) {
         if (nama.isBlank()) {
@@ -70,13 +72,35 @@ class KolamViewModel(
             _pesan.value = "Sistem kolam harus SESI atau KILOAN"
             return
         }
+        // Jam operasional: wajib untuk KILOAN, harus kosong untuk SESI (aturan backend + CHECK DB).
+        var buka: String? = null
+        var tutup: String? = null
+        if (sistem == "KILOAN") {
+            val pola = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
+            val b = jamBuka?.trim().orEmpty()
+            val t = jamTutup?.trim().orEmpty()
+            if (b.isBlank() || t.isBlank()) {
+                _pesan.value = "Jam buka dan jam tutup wajib diisi untuk kolam KILOAN"
+                return
+            }
+            if (!pola.matches(b) || !pola.matches(t)) {
+                _pesan.value = "Jam harus format HH:MM, contoh 08:00"
+                return
+            }
+            if (t <= b) {
+                _pesan.value = "Jam tutup harus lebih besar dari jam buka"
+                return
+            }
+            buka = b
+            tutup = t
+        }
         viewModelScope.launch {
             try {
                 if (id == null) {
-                    repository.createKolam(nama, kode, jenisIkan, kapasitas, harga, durasiJam, sistem, status)
+                    repository.createKolam(nama, kode, jenisIkan, kapasitas, harga, durasiJam, sistem, buka, tutup, status)
                     _pesan.value = "Kolam ditambahkan ($sistem, Rp $harga, $durasiJam jam/sesi)"
                 } else {
-                    repository.updateKolam(id, nama, kode, jenisIkan, kapasitas, harga, durasiJam, sistem, status)
+                    repository.updateKolam(id, nama, kode, jenisIkan, kapasitas, harga, durasiJam, sistem, buka, tutup, status)
                     _pesan.value = "Detail kolam diperbarui"
                 }
                 muat()
