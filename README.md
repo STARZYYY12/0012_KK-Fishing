@@ -100,6 +100,7 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 31 | Review Fase 5: input **berat (kg)** pada form transaksi admin untuk booking kiloan, kolom **pencarian booking** (kode/kolam/customer), input **nomor lapak** saat buat pesanan, tampilan nama kolam & customer di daftar booking | BELUM DIBUILD (verifikasi statis) |
 | 32 | Tema warna mengikuti referensi desain pemilik: netral terang (putih/slate) + aksen **teal #0D9488**, kartu rounded 16dp; menu & judul **"Kantin"** (sebelumnya "Canteen") | BELUM DIBUILD (verifikasi statis) |
 | 33 | Beranda bergaya kartu per role: customer (booking aktif + badge status, daftar kolam, aksi cepat), admin (statistik dashboard + menu cepat), kasir (pesanan menunggu/berjalan) + **bottom navigation**; komponen `StatusBadge`, tanggal "Sel, 29 Des 2026"; server mengirim `sesiNama` pada daftar booking | BELUM DIBUILD (verifikasi statis) |
+| 34 | **RBAC versi 3**: KASIR kelola booking (setujui/mulai/selesai + dialog terima pembayaran TUNAI/TRANSFER/bayar nanti, berat kg untuk KILOAN), Transaksi kasir (tandai lunas + metode, bukti hanya TRANSFER); ADMIN Dashboard bergrafik batang **Compose Canvas** 7/30 hari + kartu pendapatan/jumlah booking/pesanan, menu data master (kolam, sesi, kategori, produk, akun staf), booking & pesanan baca saja, tanpa menu Transaksi; ADMIN tetap 403 di backend untuk aksi kasir | BELUM DIBUILD (verifikasi statis) |
 
 > Backend test lolos (208 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
 > build & uji di Android Studio wajib dilakukan sebelum demo.
@@ -331,3 +332,55 @@ Lalu uji manual:
   `res/xml/network_security_config.xml`; `usesCleartextTraffic` global sudah dihapus)
 - Token: access 15 menit, refresh 7 hari; disimpan di DataStore + cermin di memori (`TokenMemory`)
 - Tarif kolam (`kolam.harga`) wajib > 0, kalau tidak server menolak booking (400)
+
+
+## Cara Uji Manual RBAC versi 3 (Hari 31) — jalankan setelah `assembleDebug`
+
+Pastikan backend jalan (`npm run dev` di `KK-Fishing-Backend`) dan database sudah di-seed
+(`npm run seed`). Login memakai akun staf dari `.env` (lihat README backend).
+
+### KASIR
+
+1. Beranda → menu **Booking** (atau tab "Booking" di bawah).
+   - Daftar booking tampil dengan kode, kolam · customer, tanggal (mis. "Sel, 29 Des 2026"),
+     sesi, total, dan badge status. Kolom cari bisa memakai kode / nama customer / nama kolam.
+   - Booking **PENDING** → tombol **Setujui** dan **Batal** → status berubah jadi Disetujui.
+   - Booking **DISETUJUI (SESI)** → tombol **Mulai** → muncul dialog
+     "Terima pembayaran Rp100.000" dengan pilihan **TUNAI**, **TRANSFER**, dan **Bayar nanti**.
+     - Pilih TUNAI/TRANSFER → booking jadi Berlangsung dan transaksi LUNAS tercatat.
+     - Pilih Bayar nanti → transaksi BELUM_LUNAS tanpa metode.
+   - Booking **BERLANGSUNG (KILOAN)** → tombol **Selesai** → dialog input **Berat (kg)**
+     (wajib > 0, boleh pakai koma) + pilihan TUNAI / TRANSFER / Bayar nanti.
+     Total dihitung server (berat × Rp35.000). Berat kosong/0 → pesan error, tidak terkirim.
+2. Menu **Transaksi** → daftar transaksi + filter status/metode/tanggal.
+   - "Tandai Lunas" → dialog pilih **TUNAI** / **TRANSFER** → status LUNAS, metode tersimpan.
+   - Transaksi TRANSFER → tombol **Unggah Bukti** (Photo Picker). Transaksi TUNAI tidak punya tombol ini.
+3. Menu **Pesanan Masuk** → Terima → Proses → Siap → Selesai. Saat Selesai, transaksi pesanan
+   otomatis tercatat (cek di menu Transaksi).
+
+### ADMIN
+
+1. Beranda → **Dashboard & Laporan** = layar utama.
+   - Kartu: pendapatan hari ini/bulan ini, belum lunas, booking menunggu, pesanan berjalan,
+     **jumlah booking**, **jumlah pesanan**.
+   - Chip **7 hari** / **30 hari** → grafik batang (Compose Canvas) tergambar ulang;
+     hari tanpa pendapatan tetap tampil sebagai batang kosong (nilai 0).
+   - Total periode + jumlah transaksi lunas + rincian transaksi.
+2. **Daftar Booking** → hanya melihat (tidak ada tombol Setujui/Mulai/Selesai/Batal).
+3. **Pesanan** → daftar semua pesanan tanpa tombol proses (baca saja).
+4. Menu data master: **Kelola Kolam** (termasuk jadwal sesi), **Kategori** (tambah/ubah/hapus),
+   **Kelola Produk**, **Akun Staf**.
+5. **Tidak ada menu Transaksi** untuk admin (sesuai RBAC versi 3).
+
+### CUSTOMER (tidak berubah)
+
+1. Booking kolam baru, batalkan hanya saat Pending, Kantin + keranjang + Buat Pesanan
+   (nomor lapak wajib), lihat status pesanan.
+2. Semua harga tampil format rupiah Indonesia (Rp100.000 / sesi, Rp35.000 / kg).
+
+### Uji 403 (pengaman sebenarnya ada di backend)
+
+- Login admin → panggil `PATCH /api/bookings/{id}/status` lewat menu (tidak ada tombolnya);
+  bila dipaksa lewat Postman, server membalas **403**.
+- Login kasir → buka `/api/laporan/pendapatan` (Postman) → **403**.
+- Login admin → GET `/api/transaksi` → **403**.
