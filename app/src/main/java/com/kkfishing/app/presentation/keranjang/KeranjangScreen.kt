@@ -1,5 +1,6 @@
 package com.kkfishing.app.presentation.keranjang
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -18,7 +20,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +41,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kkfishing.app.ui.components.AutoHapusPesan
 import com.kkfishing.app.ui.components.PesanBar
+import com.kkfishing.app.ui.components.StatusBadge
+import com.kkfishing.app.ui.components.TanggalUtil
 import com.kkfishing.app.ui.components.WhenState
 import com.kkfishing.app.ui.Rupiah
 
@@ -50,6 +57,8 @@ fun KeranjangScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pesan by viewModel.pesan.collectAsStateWithLifecycle()
     val pesananDibuat by viewModel.pesananDibuat.collectAsStateWithLifecycle()
+    val bookingAktif by viewModel.bookingAktif.collectAsStateWithLifecycle()
+    val memuatBooking by viewModel.memuatBooking.collectAsStateWithLifecycle()
 
     AutoHapusPesan(pesan, viewModel::bersihkanPesan)
 
@@ -123,9 +132,19 @@ fun KeranjangScreen(
     }
 
     if (showDialog) {
-        var bookingId by remember { mutableStateOf("") }
-        var kolamId by remember { mutableStateOf("") }
+        // ID booking & kolam TIDAK diketik: dipilih dari booking yang sudah disetujui kasir.
+        var pilihan by remember { mutableStateOf<BookingPilihan?>(null) }
         var nomorLapak by remember { mutableStateOf("") }
+        var galat by remember { mutableStateOf<String?>(null) }
+
+        LaunchedEffect(showDialog) {
+            if (showDialog) viewModel.muatBookingAktif()
+        }
+        LaunchedEffect(bookingAktif) {
+            if (pilihan == null || bookingAktif.none { it.booking.id == pilihan?.booking?.id }) {
+                pilihan = bookingAktif.firstOrNull()
+            }
+        }
 
         AlertDialog(
             onDismissRequest = { showDialog = false },
@@ -133,46 +152,113 @@ fun KeranjangScreen(
             text = {
                 Column {
                     Text(
-                        "Pesanan butuh booking yang sudah DISETUJUI/BERLANGSUNG.",
+                        "Pilih booking yang sudah disetujui kasir. Kolam mengikuti booking tersebut.",
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = bookingId,
-                        onValueChange = { bookingId = it.filter { c -> c.isDigit() } },
-                        label = { Text("ID Booking") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = kolamId,
-                        onValueChange = { kolamId = it.filter { c -> c.isDigit() } },
-                        label = { Text("ID Kolam") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    // Nomor lapak = target pengantaran kasir (1..kapasitas kolam booking).
-                    OutlinedTextField(
-                        value = nomorLapak,
-                        onValueChange = { nomorLapak = it.filter { c -> c.isDigit() } },
-                        label = { Text("Nomor Lapak (1..kapasitas kolam)") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                    )
+
+                    when {
+                        memuatBooking -> Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            CircularProgressIndicator(modifier = Modifier.height(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Memuat booking…", style = MaterialTheme.typography.bodySmall)
+                        }
+
+                        bookingAktif.isEmpty() -> Text(
+                            "Belum ada booking yang Disetujui/Berlangsung. Buat booking dulu, lalu tunggu kasir menyetujuinya.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error
+                        )
+
+                        else -> {
+                            // Daftar booking milik customer (ID booking terisi otomatis).
+                            bookingAktif.forEach { opsi ->
+                                Row(
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { pilihan = opsi }
+                                ) {
+                                    RadioButton(
+                                        selected = pilihan?.booking?.id == opsi.booking.id,
+                                        onClick = { pilihan = opsi }
+                                    )
+                                    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                                        Text(
+                                            opsi.kode + " · " + opsi.namaKolam,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                                        )
+                                        val jam = opsi.sesi?.let { "$it · " } ?: ""
+                                        Text(
+                                            jam + TanggalUtil.formatIndonesia(opsi.booking.tanggal),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    StatusBadge(opsi.booking.status)
+                                }
+                                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                            }
+
+                            // Kolam: hanya tampilan (read-only), diturunkan dari booking.
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                "Kolam: ${pilihan?.namaKolam ?: "-"}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                            )
+                            val kapasitas = pilihan?.kapasitas ?: 0
+                            Text(
+                                if (kapasitas > 0) {
+                                    "Nomor lapak 1–$kapasitas (lapak yang kamu dapat sebelum sesi dimulai)"
+                                } else {
+                                    "Isi nomor lapak yang kamu dapat sebelum sesi dimulai"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedTextField(
+                                value = nomorLapak,
+                                onValueChange = {
+                                    nomorLapak = it.filter { c -> c.isDigit() }
+                                    galat = null
+                                },
+                                label = { Text("Nomor Lapak") },
+                                singleLine = true,
+                                isError = galat != null,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            if (galat != null) {
+                                Text(
+                                    galat!!,
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                    }
                 }
             },
             confirmButton = {
                 TextButton(
-                    enabled = bookingId.isNotBlank() && kolamId.isNotBlank() && nomorLapak.isNotBlank(),
+                    enabled = pilihan != null && nomorLapak.isNotBlank() && !memuatBooking,
                     onClick = {
-                        val b = bookingId.toIntOrNull()
-                        val k = kolamId.toIntOrNull()
-                        val l = nomorLapak.toIntOrNull()
-                        if (b != null && k != null && l != null) {
-                            showDialog = false
-                            viewModel.buatPesanan(b, k, l)
+                        val opsi = pilihan
+                        val lapak = nomorLapak.toIntOrNull()
+                        when {
+                            opsi == null -> galat = "Pilih booking dulu"
+                            lapak == null || lapak < 1 -> galat = "Nomor lapak minimal 1"
+                            opsi.kapasitas > 0 && lapak > opsi.kapasitas ->
+                                galat = "Nomor lapak maksimal ${opsi.kapasitas} untuk ${opsi.namaKolam}"
+
+                            else -> {
+                                showDialog = false
+                                viewModel.buatPesanan(opsi, lapak)
+                            }
                         }
                     }
                 ) { Text("Simpan") }

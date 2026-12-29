@@ -374,8 +374,12 @@ Pastikan backend jalan (`npm run dev` di `KK-Fishing-Backend`) dan database suda
 
 ### CUSTOMER (tidak berubah)
 
-1. Booking kolam baru, batalkan hanya saat Pending, Kantin + keranjang + Buat Pesanan
-   (nomor lapak wajib), lihat status pesanan.
+1. Booking kolam baru, batalkan hanya saat Pending, Kantin + keranjang + Buat Pesanan.
+   - Dialog **Buat Pesanan** tidak lagi meminta ID booking / ID kolam: booking yang sudah
+     **Disetujui/Berlangsung** muncul sebagai daftar pilihan (kode · nama kolam · tanggal/sesi),
+     kolam ditampilkan mengikuti booking tersebut, dan customer hanya mengisi **Nomor Lapak**
+     (1..kapasitas kolam; lapak yang didapat sebelum sesi dimulai).
+   - Kalau belum ada booking disetujui: muncul pesan dan tombol Simpan nonaktif.
 2. Semua harga tampil format rupiah Indonesia (Rp100.000 / sesi, Rp35.000 / kg).
 
 ### Uji 403 (pengaman sebenarnya ada di backend)
