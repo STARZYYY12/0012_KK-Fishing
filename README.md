@@ -98,6 +98,7 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 29 | Data usaha final: harga SESI per sesi (Rp100.000) vs KILOAN per kg (Rp35.000), format rupiah Indonesia di semua layar, dialog Booking Baru final (sesi + sisa kuota, ringkasan harga) | BELUM DIBUILD (verifikasi statis) |
 | 30 | Fase 5: logout mencabut refresh token di server (`POST /api/auth/logout`) + checklist uji menyeluruh | BELUM DIBUILD (verifikasi statis) |
 | 31 | Review Fase 5: input **berat (kg)** pada form transaksi admin untuk booking kiloan, kolom **pencarian booking** (kode/kolam/customer), input **nomor lapak** saat buat pesanan, tampilan nama kolam & customer di daftar booking | BELUM DIBUILD (verifikasi statis) |
+| 32 | Tema warna mengikuti referensi desain pemilik: netral terang (putih/slate) + aksen **teal #0D9488**, kartu rounded 16dp; menu & judul **"Kantin"** (sebelumnya "Canteen") | BELUM DIBUILD (verifikasi statis) |
 
 > Backend test lolos (208 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
 > build & uji di Android Studio wajib dilakukan sebelum demo.
@@ -137,6 +138,10 @@ Lihat `gradle/libs.versions.toml`:
 - Retrofit 2.11.0 + converter-gson, OkHttp logging 4.12.0, Gson 2.11.0
 - DataStore preferences 1.1.1 (token)
 - Compose BOM 2024.02.02, Navigation Compose 2.9.0, lifecycle 2.7.0
+- **Tema warna** (`ui/theme/Color.kt` + `Theme.kt`): palet referensi desain — latar `#F8FAFC`,
+  kartu `#FFFFFF`, garis `#E2E8F0`, teks `#0F172A`/`#64748B`, aksen teal `#0D9488`
+  (primaryContainer `#CCFBF1`), aksen hangat `#F59E0B`, hijau status `#22C55E`, merah error `#EF4444`.
+  Mode gelap tetap tersedia (slate + teal `#2DD4BF`). Sudut kartu 16dp (`Shapes`).
 - **Coil 2.7.0 (`io.coil-kt:coil-compose`)** — ditambahkan di Fase 4, dideklarasikan di
   `gradle/libs.versions.toml` dan `app/build.gradle.kts`. Alasan: satu-satunya cara ringan
   memuat gambar dari URL `/uploads/...` di Compose (`AsyncImage`), sudah termasuk cache,
