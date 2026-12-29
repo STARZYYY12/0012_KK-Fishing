@@ -52,4 +52,7 @@ dependencies {
     implementation(libs.gson)
     implementation(libs.okhttp.logging)
     implementation(libs.datastore.preferences)
+    // Coil: memuat + cache gambar dari URL (/uploads/...). Alasan: ringan, hanya butuh
+    // satu dependency untuk Compose (AsyncImage), tanpa permission tambahan.
+    implementation(libs.coil.compose)
 }

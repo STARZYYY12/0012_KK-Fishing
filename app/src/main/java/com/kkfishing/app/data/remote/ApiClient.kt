@@ -16,7 +16,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object ApiClient {
-    private const val BASE_URL = "http://10.0.2.2:3000/"
+    private const val BASE_URL = com.kkfishing.app.core.Konfigurasi.BASE_URL
 
     private val logging = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BASIC
@@ -111,4 +111,7 @@ object ApiClient {
         .client(okHttpClient)
         .addConverterFactory(GsonConverterFactory.create())
         .build()
+
+    // URL lengkap untuk file upload (path dari backend berbentuk '/uploads/...').
+    fun urlPenuh(path: String?): String? = com.kkfishing.app.core.UrlUnggahan.penuh(path)
 }
