@@ -38,6 +38,8 @@ Compose Screen  ->  ViewModel (StateFlow<UiState>)  ->  Repository  ->  Retrofit
 | Kasir | `CashierViewModel` | `UiState<List<Pesanan>>` + pesan |
 | Transaksi | `TransaksiViewModel` | `UiState<List<Transaksi>>` + filter |
 | Akun Staf | `StafViewModel` | `UiState<List<StafAkun>>` + filter |
+| Profil | `ProfilViewModel` | `UiState<User>` + pesan |
+| Kelola Produk | `ProdukViewModel` | `UiState<ProdukUi>` + pesan |
 | Dashboard & Laporan | `DashboardViewModel` | `UiState<DashboardUi>` + filter tanggal/metode |
 
 ## Setup
@@ -88,8 +90,9 @@ cd "D:/COOLYEAh/SEMESTER 5/PAM/KK-Fishing-Android"
 | 21 | MVVM penuh: ViewModel + StateFlow semua layar, sesi & refresh token otomatis, network security config | ✅ (belum di-build di sini) |
 | 22 | Layar booking (customer buat, admin setujui), kelola kolam + tarif, kasir batal pesanan, akun staf | ✅ (belum di-build di sini) |
 | 23 | Fase 3: Dashboard & laporan pendapatan (admin) — kartu ringkasan, filter tanggal/metode, grafik batang per hari/bulan, rincian transaksi LUNAS | ✅ (belum di-build di sini) |
+| 24 | Fase 4: layar Profil (semua role), Kelola Produk + foto (Photo Picker), unggah bukti bayar transaksi TRANSFER, dialog konfirmasi nonaktifkan staf | BELUM DIBUILD (kode selesai, verifikasi statis saja) |
 
-> Backend test lolos (98 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
+> Backend test lolos (138 tes). **Android belum pernah di-build di environment agen ini (tidak ada JDK/Android SDK)** —
 > build & uji di Android Studio wajib dilakukan sebelum demo.
 
 ## Cara Menguji Refresh Token (poin 9)
@@ -122,7 +125,49 @@ Home -> Booking | Kolam (admin) | Staf (admin) | Canteen -> Keranjang -> Pesanan
 
 ## Dependency
 
-Lihat `gradle/libs.versions.toml` (Retrofit, Gson, OkHttp logging, DataStore, Compose BOM, lifecycle-compose).
+Lihat `gradle/libs.versions.toml`:
+
+- Retrofit 2.11.0 + converter-gson, OkHttp logging 4.12.0, Gson 2.11.0
+- DataStore preferences 1.1.1 (token)
+- Compose BOM 2024.02.02, Navigation Compose 2.9.0, lifecycle 2.7.0
+- **Coil 2.7.0 (`io.coil-kt:coil-compose`)** — ditambahkan di Fase 4, dideklarasikan di
+  `gradle/libs.versions.toml` dan `app/build.gradle.kts`. Alasan: satu-satunya cara ringan
+  memuat gambar dari URL `/uploads/...` di Compose (`AsyncImage`), sudah termasuk cache,
+  tanpa permission tambahan. Tanpa library ini kita harus menulis loader + cache sendiri.
+
+## Checklist Uji Manual Fase 4 (wajib di Android Studio)
+
+Status Android Fase 4: **BELUM DIBUILD** oleh agen (tidak ada JDK/Android SDK). Jalankan:
+
+```
+./gradlew assembleDebug      # kirim error compile kalau ada
+./gradlew installDebug
+```
+
+Lalu uji manual:
+
+1. **Profil (semua role)**
+   - Login customer → menu "Profil Saya": nama, email, role, status tampil.
+   - Ubah nama → "Simpan Nama" aktif hanya bila nama ≥3 karakter dan berbeda → simpan → nama berubah.
+   - Logout dari layar Profil → kembali ke Login.
+2. **Akun staf (Admin)**
+   - Menu "Akun Staf" → Tambah akun KASIR → akun muncul di daftar.
+   - Nonaktifkan → muncul dialog konfirmasi → setelah ya, status NONAKTIF.
+   - Coba login akun tsb → "Akun tidak aktif".
+   - Aktifkan lagi → login berhasil.
+   - Cari nama/email + filter role Admin/Kasir.
+3. **Kelola Produk + foto (Admin)**
+   - Menu "Kelola Produk" → Tambah produk (pilih kategori, harga, stok) → muncul di daftar.
+   - "Pilih Foto" → Photo Picker terbuka → pilih gambar → thumbnail muncul (dari URL `/uploads/produk/...`).
+   - Pilih gambar > 2 MB atau non-JPEG/PNG → pesan error, tidak crash.
+   - Hapus produk → dikonfirmasi → produk + fotonya hilang dari daftar.
+4. **Bukti bayar (Admin, transaksi TRANSFER)**
+   - Buat transaksi TRANSFER → tombol "Unggah Bukti" muncul (transaksi TUNAI tidak punya tombol ini).
+   - Pilih gambar → "Bukti bayar tersimpan" → gambar bukti tampil di kartu.
+   - "Ganti Bukti" → gambar lama diganti.
+5. **Error/edge**
+   - Matikan backend → buka Profil/Produk → tampil state Error + tombol "Coba lagi" (tidak crash).
+   - Tanpa login (setelah logout) → semua endpoint terlindungi (401 → kembali ke Login).
 
 ## Catatan
 
