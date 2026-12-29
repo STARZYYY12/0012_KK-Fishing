@@ -218,9 +218,33 @@ fun ProdukScreen(
                         FilterChip(selected = !aktif, onClick = { aktif = false }, label = { Text("Nonaktif") })
                     }
                     Spacer(modifier = Modifier.height(8.dp))
+
+                    // Foto produk di dalam form: hanya untuk produk yang sudah tersimpan.
+                    if (awal != null) {
+                        OutlinedButton(onClick = {
+                            showForm = false
+                            targetFoto = awal.id
+                            pemilihFoto.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        }) {
+                            Text(if (awal.fotoUrl == null) "Pilih Foto Produk" else "Ganti Foto Produk")
+                        }
+                        val urlForm = UrlUnggahan.penuh(awal.fotoUrl)
+                        if (urlForm != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            AsyncImage(
+                                model = urlForm,
+                                contentDescription = "Foto ${awal.nama}",
+                                modifier = Modifier.size(80.dp),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
                     Text(
-                        "Foto produk (opsional) dipilih dari tombol \"Pilih Foto\" di daftar, " +
-                            "JPEG/PNG maksimal 2 MB.",
+                        "Foto produk memakai Android Photo Picker, JPEG/PNG maksimal 2 MB. " +
+                            "Untuk produk baru, simpan dulu lalu pilih fotonya.",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
